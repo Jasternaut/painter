@@ -396,8 +396,25 @@ void CPolygon::GetRegion(CRgn &Rgn)
 void CPolygon::Transform(const CPoint &point0, double ang, int a, int b)
 {
 	for(int i=0; i<m_PointsArray.GetSize(); i++)
-		m_PointsArray[i]=::Transform(m_PointsArray[i], m_PointsArray[0], ang, a, b);
+		m_PointsArray[i]=::Transform(m_PointsArray[i], point0, ang, a, b);
 };
+
+void CPolygon::TransformPosition(double ang, int dx, int dy)
+{
+	if (m_PointsArray.GetSize() <= 0) return;
+	// calculate center of polygon as rotation pivot
+	long sumX = 0;
+	long sumY = 0;
+	for (int i = 0; i < m_PointsArray.GetSize(); i++)
+	{
+		sumX += m_PointsArray[i].x;
+		sumY += m_PointsArray[i].y;
+	}
+	CPoint center((int)(sumX / m_PointsArray.GetSize()), (int)(sumY / m_PointsArray.GetSize()));
+	// apply transformation to all points
+	for (int i = 0; i < m_PointsArray.GetSize(); i++)
+		m_PointsArray[i] = ::Transform(m_PointsArray[i], center, ang, dx, dy);
+}
 
 /////////////////////////////////////////////////
 //3D Polygon

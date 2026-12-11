@@ -31,6 +31,13 @@ BEGIN_MESSAGE_MAP(CPainterView, CScrollView)
 	ON_COMMAND(ID_EDIT_ADDSHAPE_SQUARE, OnEditAddshapeSquare)
 	ON_COMMAND(ID_EDIT_ADDSHAPE_ROUNDRECT, OnEditAddshapeRoundrect)
 	ON_COMMAND(ID_EDIT_ADDSHAPE_ELLIPSE, OnEditAddshapeEllipse)
+	ON_COMMAND(ID_EDIT_ADDSHAPE_STAR, OnEditAddshapeStar)
+	ON_COMMAND(ID_EDIT_TRANSFORM_ROT_CW, OnEditTransformRotCw)
+	ON_COMMAND(ID_EDIT_TRANSFORM_ROT_CCW, OnEditTransformRotCcw)
+	ON_COMMAND(ID_EDIT_TRANSFORM_MOV_UP, OnEditTransformMovUp)
+	ON_COMMAND(ID_EDIT_TRANSFORM_MOV_DOWN, OnEditTransformMovDown)
+	ON_COMMAND(ID_EDIT_TRANSFORM_MOV_LEFT, OnEditTransformMovLeft)
+	ON_COMMAND(ID_EDIT_TRANSFORM_MOV_RIGHT, OnEditTransformMovRight)
 	ON_COMMAND(ID_EDIT_SELECT, OnEditSelect)
 	ON_WM_LBUTTONUP()
 	ON_WM_MOUSEMOVE()
@@ -219,6 +226,7 @@ void CPainterView::OnLButtonUp(UINT nFlags, CPoint point)
 	case OP_SURFACE:
 	case OP_ROUNDRECT:
 	case OP_ELLIPSE:
+	case OP_STAR:
 		AddShape(m_CurOper, m_FirstPoint, LogPoint);
 		// ���������, ��� ���� ���� ������������
 		Invalidate();
@@ -266,6 +274,7 @@ void CPainterView::OnMouseMove(UINT nFlags, CPoint point)
 		case OP_SURFACE:
 		case OP_ROUNDRECT:
 		case OP_ELLIPSE:
+		case OP_STAR:
 			if(nFlags==MK_LBUTTON) DrawMoveLine(m_FirstPoint, m_CurMovePoint);
 			m_CurMovePoint=LogPoint;
 			if(nFlags==MK_LBUTTON) DrawMoveLine(m_FirstPoint, m_CurMovePoint);
@@ -411,6 +420,29 @@ void CPainterView::AddShape(int shape, CPoint first_point, CPoint second_point)
 		// soft pink brush for ellipse
 		pShape->SetBrush(RGB(255, 220, 255));
 	break;
+	case OP_STAR:
+		{
+			// create star polygon shape
+			CPolygon* pPoly = new CPolygon();
+			pPoly->SetPolygon(TRUE);
+			// orange outline pen
+			pPoly->SetPen(RGB(220, 120, 0), 80, PS_GEOMETRIC);
+			// light yellow fill brush
+			pPoly->SetBrush(RGB(255, 235, 160));
+			int rOuter = size;
+			if (rOuter < 10) rOuter = 50;
+			int rInner = rOuter / 2;
+			double angleStep = 3.14159265358979323846 / 5.0;
+			for (int i = 0; i < 10; ++i)
+			{
+				double r = (i % 2 == 0) ? (double)rOuter : (double)rInner;
+				double a = (double)i * angleStep - 3.14159265358979323846 / 2.0;
+				CPoint pt((int)(first_point.x + r * cos(a) + 0.5), (int)(first_point.y + r * sin(a) + 0.5));
+				pPoly->m_PointsArray.Add(pt);
+			}
+			pShape = pPoly;
+		}
+	break;
 	}
 	if(pShape!=NULL) // ������� ������
 	{
@@ -453,6 +485,105 @@ void CPainterView::OnEditAddshapeEllipse()
 	// set ellipse drawing operation
 	m_CurOper=OP_ELLIPSE;
 	::SetClassLong(GetSafeHwnd(), GCL_HCURSOR, (LONG)m_hcurCircle);
+}
+
+void CPainterView::OnEditAddshapeStar() 
+{
+	// set star shape operation
+	m_CurOper=OP_STAR;
+	::SetClassLong(GetSafeHwnd(), GCL_HCURSOR, (LONG)m_hcurSquare);
+}
+
+void CPainterView::OnEditTransformRotCw() 
+{
+	CPainterDoc* pDoc = GetDocument();
+	if (pDoc->m_pSelShape != NULL)
+	{
+		// rotate clockwise by 15 degrees
+		double angle = -15.0 * 3.14159265358979323846 / 180.0;
+		if (pDoc->m_pSelShape->IsKindOf(RUNTIME_CLASS(CPolygon)))
+			((CPolygon*)pDoc->m_pSelShape)->TransformPosition(angle, 0, 0);
+		else
+			pDoc->m_pSelShape->Transform(CPoint(pDoc->m_pSelShape->x, pDoc->m_pSelShape->y), angle, 0, 0);
+		pDoc->SetModifiedFlag();
+		Invalidate();
+	}
+}
+
+void CPainterView::OnEditTransformRotCcw() 
+{
+	CPainterDoc* pDoc = GetDocument();
+	if (pDoc->m_pSelShape != NULL)
+	{
+		// rotate counter-clockwise by 15 degrees
+		double angle = 15.0 * 3.14159265358979323846 / 180.0;
+		if (pDoc->m_pSelShape->IsKindOf(RUNTIME_CLASS(CPolygon)))
+			((CPolygon*)pDoc->m_pSelShape)->TransformPosition(angle, 0, 0);
+		else
+			pDoc->m_pSelShape->Transform(CPoint(pDoc->m_pSelShape->x, pDoc->m_pSelShape->y), angle, 0, 0);
+		pDoc->SetModifiedFlag();
+		Invalidate();
+	}
+}
+
+void CPainterView::OnEditTransformMovUp() 
+{
+	CPainterDoc* pDoc = GetDocument();
+	if (pDoc->m_pSelShape != NULL)
+	{
+		// translate shape upwards
+		if (pDoc->m_pSelShape->IsKindOf(RUNTIME_CLASS(CPolygon)))
+			((CPolygon*)pDoc->m_pSelShape)->TransformPosition(0.0, 0, 100);
+		else
+			pDoc->m_pSelShape->Transform(CPoint(pDoc->m_pSelShape->x, pDoc->m_pSelShape->y), 0.0, 0, 100);
+		pDoc->SetModifiedFlag();
+		Invalidate();
+	}
+}
+
+void CPainterView::OnEditTransformMovDown() 
+{
+	CPainterDoc* pDoc = GetDocument();
+	if (pDoc->m_pSelShape != NULL)
+	{
+		// translate shape downwards
+		if (pDoc->m_pSelShape->IsKindOf(RUNTIME_CLASS(CPolygon)))
+			((CPolygon*)pDoc->m_pSelShape)->TransformPosition(0.0, 0, -100);
+		else
+			pDoc->m_pSelShape->Transform(CPoint(pDoc->m_pSelShape->x, pDoc->m_pSelShape->y), 0.0, 0, -100);
+		pDoc->SetModifiedFlag();
+		Invalidate();
+	}
+}
+
+void CPainterView::OnEditTransformMovLeft() 
+{
+	CPainterDoc* pDoc = GetDocument();
+	if (pDoc->m_pSelShape != NULL)
+	{
+		// translate shape to the left
+		if (pDoc->m_pSelShape->IsKindOf(RUNTIME_CLASS(CPolygon)))
+			((CPolygon*)pDoc->m_pSelShape)->TransformPosition(0.0, -100, 0);
+		else
+			pDoc->m_pSelShape->Transform(CPoint(pDoc->m_pSelShape->x, pDoc->m_pSelShape->y), 0.0, -100, 0);
+		pDoc->SetModifiedFlag();
+		Invalidate();
+	}
+}
+
+void CPainterView::OnEditTransformMovRight() 
+{
+	CPainterDoc* pDoc = GetDocument();
+	if (pDoc->m_pSelShape != NULL)
+	{
+		// translate shape to the right
+		if (pDoc->m_pSelShape->IsKindOf(RUNTIME_CLASS(CPolygon)))
+			((CPolygon*)pDoc->m_pSelShape)->TransformPosition(0.0, 100, 0);
+		else
+			pDoc->m_pSelShape->Transform(CPoint(pDoc->m_pSelShape->x, pDoc->m_pSelShape->y), 0.0, 100, 0);
+		pDoc->SetModifiedFlag();
+		Invalidate();
+	}
 }
 
 void CPainterView::OnEditAddshapePolyline() 

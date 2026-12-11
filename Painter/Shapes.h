@@ -149,6 +149,8 @@ class CPolygon: public CBasePoint
 	void SetPolygon(BOOL p) {m_bPolygon=p;};
 	// ��������� �������������� �� ���������
 	void Transform(const CPoint &point0, double ang, int a, int b);
+	// transform position by angle and translation offsets
+	void TransformPosition(double ang, int dx, int dy);
 };
 
 ////////////////////////////////////////////////////

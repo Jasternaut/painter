@@ -156,6 +156,17 @@ BEGIN
             MENUITEM "Sur&face",                    ID_EDIT_ADDSHAPE_SURFACE
             MENUITEM "Round &Rectangle",            ID_EDIT_ADDSHAPE_ROUNDRECT
             MENUITEM "&Ellipse",                    ID_EDIT_ADDSHAPE_ELLIPSE
+            MENUITEM "&Star (Polygon)",             ID_EDIT_ADDSHAPE_STAR
+        END
+        POPUP "&Transform"
+        BEGIN
+            MENUITEM "Rotate &Clockwise",           ID_EDIT_TRANSFORM_ROT_CW
+            MENUITEM "Rotate Counter-Clockwise",    ID_EDIT_TRANSFORM_ROT_CCW
+            MENUITEM SEPARATOR
+            MENUITEM "Move &Up",                    ID_EDIT_TRANSFORM_MOV_UP
+            MENUITEM "Move &Down",                  ID_EDIT_TRANSFORM_MOV_DOWN
+            MENUITEM "Move &Left",                  ID_EDIT_TRANSFORM_MOV_LEFT
+            MENUITEM "Move &Right",                 ID_EDIT_TRANSFORM_MOV_RIGHT
         END
         POPUP "Change &Order"
         BEGIN

@@ -18,6 +18,7 @@
 #define OP_SURFACE	5
 #define OP_ROUNDRECT	6
 #define OP_ELLIPSE	7
+#define OP_STAR		8
 
 #define OP_SELECT	10
 
@@ -86,6 +87,13 @@ protected:
 	afx_msg void OnEditAddshapeSquare();
 	afx_msg void OnEditAddshapeRoundrect();
 	afx_msg void OnEditAddshapeEllipse();
+	afx_msg void OnEditAddshapeStar();
+	afx_msg void OnEditTransformRotCw();
+	afx_msg void OnEditTransformRotCcw();
+	afx_msg void OnEditTransformMovUp();
+	afx_msg void OnEditTransformMovDown();
+	afx_msg void OnEditTransformMovLeft();
+	afx_msg void OnEditTransformMovRight();
 	afx_msg void OnEditSelect();
 	afx_msg void OnLButtonUp(UINT nFlags, CPoint point);
 	afx_msg void OnMouseMove(UINT nFlags, CPoint point);
