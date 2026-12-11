@@ -154,6 +154,8 @@ BEGIN
 
             MENUITEM "Poly&gon",                    ID_EDIT_ADDSHAPE_POLYGON
             MENUITEM "Sur&face",                    ID_EDIT_ADDSHAPE_SURFACE
+            MENUITEM "Round &Rectangle",            ID_EDIT_ADDSHAPE_ROUNDRECT
+            MENUITEM "&Ellipse",                    ID_EDIT_ADDSHAPE_ELLIPSE
         END
         POPUP "Change &Order"
         BEGIN
@@ -191,9 +193,9 @@ FONT 8, "MS Sans Serif"
 BEGIN
     ICON            IDR_MAINFRAME,IDC_STATIC_ICON,11,17,20,20
     LTEXT           "Painter Version 4.2",IDC_STATIC,40,10,119,8,SS_NOPREFIX
-    LTEXT           "Copyright (C) 2001 Поляков А.Ю.",IDC_STATIC,40,40,119,8
+    LTEXT           "Copyright (C) 2001 пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ.пїЅ.",IDC_STATIC,40,40,119,8
     DEFPUSHBUTTON   "OK",IDOK,178,7,50,14,WS_GROUP
-    LTEXT           "Изучаем компьютерную графику",IDC_STATIC,40,24,135,10
+    LTEXT           "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ",IDC_STATIC,40,24,135,10
 END
 
 IDD_PAGE_PROPERTY DIALOG DISCARDABLE  0, 0, 186, 95

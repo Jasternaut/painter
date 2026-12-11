@@ -1,13 +1,13 @@
-// файл Shapes.cpp
+// пїЅпїЅпїЅпїЅ Shapes.cpp
 ////////////////////////////////////////
-//реализация классов
+//пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 #include "stdafx.h"
 #include "shapes.h"
 #include "global.h"
 #include <math.h>
 
 ////////////////////////////////////////
-// Реализация методов класса CBasePoint
+// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ CBasePoint
 CBasePoint::CBasePoint(): CPoint(0, 0)
 {
 	m_wSize=1;
@@ -15,9 +15,9 @@ CBasePoint::CBasePoint(): CPoint(0, 0)
 	m_iPenStyle=PS_SOLID;
 	m_iPenWidth=1;
 	m_rgbPenColor=RGB(0,0,0);
-	m_iBrushStyle=-1; // не используем штриховку
+	m_iBrushStyle=-1; // пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	m_rgbBrushColor=RGB(0,0,0);
-	m_dwPattern_ID=0; // нет шаблона заливки
+	m_dwPattern_ID=0; // пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 };
 
 CBasePoint::CBasePoint(int x, int y, WORD s):CPoint(x, y)
@@ -27,17 +27,17 @@ CBasePoint::CBasePoint(int x, int y, WORD s):CPoint(x, y)
 	m_iPenStyle=PS_SOLID;
 	m_iPenWidth=1;
 	m_rgbPenColor=RGB(0,0,0);
-	m_iBrushStyle=-1; // не используем штриховку
+	m_iBrushStyle=-1; // пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	m_rgbBrushColor=RGB(0,0,0);
-	m_dwPattern_ID=0; // нет шаблона заливки
+	m_dwPattern_ID=0; // пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 };
 
 IMPLEMENT_SERIAL(CBasePoint, CObject , VERSIONABLE_SCHEMA|1)
 void CBasePoint::Serialize(CArchive &ar)
 {
-	if(ar.IsStoring()) // сохранение
+	if(ar.IsStoring()) // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	{
-		// Сохраняем параметры объекта
+		// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		ar<<x;
 		ar<<y;
 		ar<<m_wSize;
@@ -48,13 +48,13 @@ void CBasePoint::Serialize(CArchive &ar)
 		ar<<m_rgbBrushColor;
 		ar<<m_dwPattern_ID;
 	}
-	else	// чтение
+	else	// пїЅпїЅпїЅпїЅпїЅпїЅ
 	{
-		// Получили версию формата
+		// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		int Version=ar.GetObjectSchema();
-		// В зависимости от версии
-		// можно выполнить различные варианты загрузки
-		// Загружаем параметры объекта
+		// пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+		// пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+		// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		ar>>x;
 		ar>>y;
 		ar>>m_wSize;
@@ -74,9 +74,9 @@ BOOL CBasePoint::SetPen(COLORREF color, int width /*=1*/, int style/*=PS_SOLID*/
 	m_iPenStyle=style;
 	m_iPenWidth=width;
 	m_rgbPenColor=color;
-	if(HPEN(m_Pen)!=NULL)	// если перо уже существует
-		if(!m_Pen.DeleteObject()) return FALSE; // удалили старое перо
-	// Создаем новое перо и возвращаем результат
+	if(HPEN(m_Pen)!=NULL)	// пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+		if(!m_Pen.DeleteObject()) return FALSE; // пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
+	// пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	return m_Pen.CreatePen( m_iPenStyle, m_iPenWidth, m_rgbPenColor);
 };
 BOOL CBasePoint::SetBrush(COLORREF color, DWORD pattern /*=0*/, int style/*=-1*/)
@@ -85,17 +85,17 @@ BOOL CBasePoint::SetBrush(COLORREF color, DWORD pattern /*=0*/, int style/*=-1*/
 	m_dwPattern_ID=pattern;
 	m_rgbBrushColor=color;
 	int res=1;
-	if(HBRUSH(m_Brush)!=NULL)	// если кисть уже существует
-		if(!m_Brush.DeleteObject()) return FALSE; // удалили старую кисть
-	if(m_dwPattern_ID>0)	// есть шаблон заливки
+	if(HBRUSH(m_Brush)!=NULL)	// пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+		if(!m_Brush.DeleteObject()) return FALSE; // пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+	if(m_dwPattern_ID>0)	// пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	{
 		CBitmap Pattern;
 		if(!Pattern.LoadBitmap(m_dwPattern_ID)) return FALSE;
 		return m_Brush.CreatePatternBrush(&Pattern);
 	}
-	if(m_iBrushStyle>=0)	// указан стиль штриховки
+	if(m_iBrushStyle>=0)	// пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		return m_Brush.CreateHatchBrush( m_iBrushStyle, m_rgbBrushColor);
-	// Создаем сплошную кисть и возвращаем результат
+	// пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	return m_Brush.CreateSolidBrush(m_rgbBrushColor);
 };
 
@@ -103,9 +103,9 @@ BOOL CBasePoint::SetBrush(COLORREF color, DWORD pattern /*=0*/, int style/*=-1*/
 
 BOOL CBasePoint::PrepareDC(CDC *pDC)
 {
-	// Сохраняем состояние контекста устройства
+	// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	if(!pDC->SaveDC()) return FALSE;
-	// Устанавливаем перо и кисть 
+	// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ 
 	if(HPEN(m_Pen)!=NULL)
 		pDC->SelectObject(&m_Pen);
 	if(HBRUSH(m_Brush)!=NULL)
@@ -115,17 +115,17 @@ BOOL CBasePoint::PrepareDC(CDC *pDC)
 
 BOOL CBasePoint::RestoreDC(CDC *pDC)
 {
-	// Восстанавливаем состояние контекста устройства
+	// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	return pDC->RestoreDC(-1);
 };
 
 void CBasePoint::Show(CDC* pDC) 
 {
-	// Устанавливаем перео и кисть
+	// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ
 	PrepareDC(pDC);
-	// Рисуем кружок, обозначающий точку
+	// пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 	pDC->Ellipse(x-m_wSize, y-m_wSize, x+m_wSize, y+m_wSize);
-	// Восстанавливаем контекст
+	// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	RestoreDC(pDC);
 } 
 
@@ -143,7 +143,7 @@ void CBasePoint::Transform(const CPoint &point0, double ang, int a, int b)
 BOOL CBasePoint::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags, UINT nMyFlags) 
 {
 	BOOL res=TRUE;
-	if(nMyFlags & SHIFT_HOLD) //поворот
+	if(nMyFlags & SHIFT_HOLD) //пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		switch(nChar)
 		{
 			case 37: 
@@ -155,19 +155,19 @@ BOOL CBasePoint::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags, UINT nMyFlags)
 			default:
 				res=FALSE;
 		}
-	else //перенос
+	else //пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		switch(nChar)
 		{
-			case 38: // вверх
+			case 38: // пїЅпїЅпїЅпїЅпїЅ
 				Transform(CPoint(0,0), 0, 0, MOVE_STEP);
 				break; 
-			case 40: // вниз
+			case 40: // пїЅпїЅпїЅпїЅ
 				Transform(CPoint(0,0), 0, 0, -MOVE_STEP); 
 				break;
-			case 37: // влево
+			case 37: // пїЅпїЅпїЅпїЅпїЅ
 				Transform(CPoint(0,0), 0, -MOVE_STEP, 0);
 				break;
-			case 39: // вправо
+			case 39: // пїЅпїЅпїЅпїЅпїЅпїЅ
 				Transform(CPoint(0,0), 0, MOVE_STEP, 0);
 				break;
 			default:
@@ -177,7 +177,7 @@ BOOL CBasePoint::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags, UINT nMyFlags)
 }
 
 ////////////////////////////////////////
-// Реализация методов класса CSquare
+// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ CSquare
 
 CSquare::CSquare(int x, int y, WORD s): CBasePoint(x, y, s)
 {
@@ -197,11 +197,11 @@ void CSquare::Serialize(CArchive &ar)
 void CSquare::Show(CDC* pDC) 
 {
 	int s=m_wSize/2;
-	// Устанавливаем перео и кисть
+	// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ
 	PrepareDC(pDC);
-	// Рисуем квадрат
+	// пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	pDC->Rectangle(x-s, y-s, x+s, y+s);
-	// Восстанавливаем контекст
+	// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	RestoreDC(pDC);
 } 
 
@@ -211,9 +211,137 @@ void CSquare::GetRegion(CRgn &Rgn)
 	Rgn.CreateRectRgn(x-s, y-s, x+s, y+s);
 }
 
+////////////////////////////////////////
+// rounded rectangle implementation
+
+CRoundRect::CRoundRect() : CBasePoint()
+{
+	// default dimensions
+	m_wWidth = 60;
+	m_wHeight = 40;
+	m_wCorner = 15;
+}
+
+CRoundRect::CRoundRect(int x, int y, WORD w, WORD h, WORD corner) : CBasePoint(x, y, w)
+{
+	// initialize dimensions
+	m_wWidth = w;
+	m_wHeight = h;
+	m_wCorner = corner;
+}
+
+IMPLEMENT_SERIAL(CRoundRect, CObject, 1)
+
+void CRoundRect::Serialize(CArchive& ar)
+{
+	if (ar.IsStoring())
+	{
+		// store dimensions
+		ar << m_wWidth;
+		ar << m_wHeight;
+		ar << m_wCorner;
+	}
+	else
+	{
+		// load dimensions
+		ar >> m_wWidth;
+		ar >> m_wHeight;
+		ar >> m_wCorner;
+	}
+	CBasePoint::Serialize(ar);
+}
+
+void CRoundRect::Show(CDC* pDC)
+{
+	int hw = m_wWidth / 2;
+	int hh = m_wHeight / 2;
+	// prepare device context
+	PrepareDC(pDC);
+	// draw rounded rectangle
+	pDC->RoundRect(x - hw, y - hh, x + hw, y + hh, m_wCorner, m_wCorner);
+	// restore device context
+	RestoreDC(pDC);
+}
+
+void CRoundRect::GetRegion(CRgn& Rgn)
+{
+	int hw = m_wWidth / 2;
+	int hh = m_wHeight / 2;
+	// create rounded rectangular region
+	Rgn.CreateRoundRectRgn(x - hw, y - hh, x + hw, y + hh, m_wCorner, m_wCorner);
+}
+
+void CRoundRect::Transform(const CPoint& point0, double ang, int a, int b)
+{
+	// transform center point
+	CPoint res = ::Transform(CPoint(x, y), point0, ang, a, b);
+	x = res.x;
+	y = res.y;
+}
 
 ////////////////////////////////////////
-// Реализация методов класса CPolygon
+// ellipse implementation
+
+CEllipse::CEllipse() : CBasePoint()
+{
+	// default radii
+	m_wRadiusX = 40;
+	m_wRadiusY = 25;
+}
+
+CEllipse::CEllipse(int x, int y, WORD rx, WORD ry) : CBasePoint(x, y, rx)
+{
+	// initialize radii
+	m_wRadiusX = rx;
+	m_wRadiusY = ry;
+}
+
+IMPLEMENT_SERIAL(CEllipse, CObject, 1)
+
+void CEllipse::Serialize(CArchive& ar)
+{
+	if (ar.IsStoring())
+	{
+		// store radii
+		ar << m_wRadiusX;
+		ar << m_wRadiusY;
+	}
+	else
+	{
+		// load radii
+		ar >> m_wRadiusX;
+		ar >> m_wRadiusY;
+	}
+	CBasePoint::Serialize(ar);
+}
+
+void CEllipse::Show(CDC* pDC)
+{
+	// prepare device context
+	PrepareDC(pDC);
+	// draw ellipse
+	pDC->Ellipse(x - m_wRadiusX, y - m_wRadiusY, x + m_wRadiusX, y + m_wRadiusY);
+	// restore device context
+	RestoreDC(pDC);
+}
+
+void CEllipse::GetRegion(CRgn& Rgn)
+{
+	// create elliptic region
+	Rgn.CreateEllipticRgn(x - m_wRadiusX, y - m_wRadiusY, x + m_wRadiusX, y + m_wRadiusY);
+}
+
+void CEllipse::Transform(const CPoint& point0, double ang, int a, int b)
+{
+	// transform center point
+	CPoint res = ::Transform(CPoint(x, y), point0, ang, a, b);
+	x = res.x;
+	y = res.y;
+}
+
+
+////////////////////////////////////////
+// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ CPolygon
 
 CPolygon::CPolygon(): CBasePoint()
 {
@@ -230,18 +358,18 @@ CPolygon::~CPolygon()
 IMPLEMENT_SERIAL(CPolygon, CObject, 1)
 void CPolygon::Serialize(CArchive &ar)
 {
-	if(ar.IsStoring()) // сохранение
+	if(ar.IsStoring()) // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	{
-		// Сохраняем параметры объекта
+		// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		ar<<m_bPolygon;
 	}
-	else	// чтение
+	else	// пїЅпїЅпїЅпїЅпїЅпїЅ
 	{
-		// Получили версию формата
+		// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		int Version=ar.GetObjectSchema();
-		// В зависимости от версии
-		// можно выполнить различные варианты загрузки
-		// Загружаем параметры объекта
+		// пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+		// пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+		// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		ar>>m_bPolygon;
 	}	
 	m_PointsArray.Serialize(ar);
@@ -249,14 +377,14 @@ void CPolygon::Serialize(CArchive &ar)
 }
 void CPolygon::Show(CDC* pDC) 
 {
-	// Устанавливаем перео и кисть
+	// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ
 	PrepareDC(pDC);
-	// Рисуем 
+	// пїЅпїЅпїЅпїЅпїЅпїЅ 
 	if(m_bPolygon)
 		pDC->Polygon(m_PointsArray.GetData(), m_PointsArray.GetSize());
 	else
 		pDC->Polyline( m_PointsArray.GetData(), m_PointsArray.GetSize());
-	// Восстанавливаем контекст
+	// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	RestoreDC(pDC);
 } 
 
@@ -291,12 +419,12 @@ void C3DPolygon::Serialize(CArchive &ar)
 
 void C3DPolygon::MakeProjection(Perspective P)
 {
-	// Перевод в радианы
+	// пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	P.theta=P.theta*atan(1.0)/45.0; P.phi=P.phi*atan(1.0)/45.0;
-	// Расчет коэффициентов матрицы преобразования
-	// Если установлен режим отображения MM_TEXT, при котором начало координат
-	// в верхнем левом углу, требуется лишь заменить на противоположный знак 
-	// у коэффициентов второго столбца матрицы преобразования (перевернуть ось Y)
+	// пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+	// пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ MM_TEXT, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+	// пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ 
+	// пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ Y)
 
 	double  st=sin(P.theta), ct=cos(P.theta), sp=sin(P.phi), cp=cos(P.phi),
 	v11=-st,	v12=-cp*ct,	v13=-sp*ct,
@@ -305,7 +433,7 @@ void C3DPolygon::MakeProjection(Perspective P)
 	v41=P.dx,	v42=P.dy,	v43=P.rho;
 	double x, y, z;
 	double TempZ=0;
-	//расчет видовых координат точек
+	//пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 	 m_PointsArray.SetSize(m_3DPointsArray.GetSize());
 	for(int i=0; i<m_3DPointsArray.GetSize(); i++)
 	{
@@ -317,7 +445,7 @@ void C3DPolygon::MakeProjection(Perspective P)
 		m_PointsArray[i].x=(LONG)(v11*x+v21*y+v41+0.5);
 		m_PointsArray[i].y=(LONG)(v12*x+v22*y+v32*z+v42+0.5);
 
-		// Перспективные преобразования
+		// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		if(P.with_perspective)
 		{
 			m_PointsArray[i].x=(LONG)(P.d*m_PointsArray[i].x/TempZ +0.5);
@@ -335,10 +463,10 @@ C3DShape::C3DShape(): CBasePoint()
 	m_Percpective.O.x=0;
 	m_Percpective.O.y=0;
 	m_Percpective.O.z=0;
-	m_Percpective.rho=50000; //50 см. в режиме MM_HIMETRIC
+	m_Percpective.rho=50000; //50 пїЅпїЅ. пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ MM_HIMETRIC
 	m_Percpective.theta=30;  
 	m_Percpective.phi=30;
-	m_Percpective.d=25000; //25 см. в режиме MM_HIMETRIC
+	m_Percpective.d=25000; //25 пїЅпїЅ. пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ MM_HIMETRIC
 	m_Percpective.with_perspective=TRUE;
 	m_Percpective.dx=0;
 	m_Percpective.dy=0;
@@ -386,7 +514,7 @@ void C3DShape::Serialize(CArchive &ar)
 
 void C3DShape::Show(CDC *pDC)
 {
-	// Вывод всех полигонов
+	// пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	POSITION Pos=NULL;
 	if(m_PtrPolygonList.GetCount()>0)
 		Pos=m_PtrPolygonList.GetHeadPosition();
@@ -398,23 +526,23 @@ void C3DShape::Show(CDC *pDC)
 
 void C3DShape::GetRegion(CRgn &Rgn)
 {
-	// Конструируем  область захвата C3DShape,
-	// в виде прямоугольника, охватывающего изображение 
-	// фигуры на экране
-	CRect Frame; // охватывающий прямоугольник
+	// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ  пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ C3DShape,
+	// пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ 
+	// пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+	CRect Frame; // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	POSITION Pos=NULL;
 	int i=0;
 	CPolygon *pPolygon=NULL;
 	if(m_PtrPolygonList.GetCount()>0)
 		Pos=m_PtrPolygonList.GetHeadPosition();
-	// Инициализируем прямоугольник значениями первой точки первого полигона
+	// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	if(Pos!=NULL && (pPolygon=m_PtrPolygonList.GetAt(Pos))!=NULL && pPolygon->m_PointsArray.GetSize()>0)
 	{
 		Frame.left=Frame.right=pPolygon->m_PointsArray[0].x;
 		Frame.top=Frame.bottom=pPolygon->m_PointsArray[0].y;
 	}
 	else return;
-	// Получаем габариты фигуры	
+	// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ	
 	while(Pos!=NULL)
 	{
 		pPolygon=m_PtrPolygonList.GetNext(Pos);
@@ -426,15 +554,15 @@ void C3DShape::GetRegion(CRgn &Rgn)
 			if(pPolygon->m_PointsArray[i].y<Frame.top) Frame.top=pPolygon->m_PointsArray[i].y;
 		};
 	}
-	// Создаем область
+	// пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	Rgn.CreateRectRgn(Frame.left, Frame.top, Frame.right, Frame.bottom);
 }
 
 	
 void C3DShape::AddPolygon(C3DPolygon *pPolygon)
 {
-	m_PtrPolygonList.AddTail(pPolygon);	//добавили в список
-	// расчет центра
+	m_PtrPolygonList.AddTail(pPolygon);	//пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+	// пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 	POSITION Pos=NULL;
 	C3DPolygon* pCurPolygon=NULL;
 	WORD Count=0, i=0;
@@ -473,128 +601,128 @@ BOOL C3DShape::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags, UINT nMyFlags)
 	if(nMyFlags & SHIFT_HOLD)
 	switch(nChar)
 	{
-		case 38: m_Percpective.phi-=ROTATE_STEP; break;	//Up точка наблюдения выше
-		case 40: m_Percpective.phi+=ROTATE_STEP; break;	//Down точка наблюдения ниже
-		case 37: m_Percpective.theta-=ROTATE_STEP; break; //Left точка наблюдения левее
-		case 39: m_Percpective.theta+=ROTATE_STEP; break; //Right точка наблюдения правее
+		case 38: m_Percpective.phi-=ROTATE_STEP; break;	//Up пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
+		case 40: m_Percpective.phi+=ROTATE_STEP; break;	//Down пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
+		case 37: m_Percpective.theta-=ROTATE_STEP; break; //Left пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+		case 39: m_Percpective.theta+=ROTATE_STEP; break; //Right пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 		default: res=FALSE;
 	}
 	else
 	if(nMyFlags & CTRL_HOLD)	 
 	switch(nChar)
 	{
-		case 38: m_Percpective.d+=MOVE_STEP; break; //Up экран дальше
-		case 40: m_Percpective.d-=MOVE_STEP; break; //Down экран ближе
+		case 38: m_Percpective.d+=MOVE_STEP; break; //Up пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+		case 40: m_Percpective.d-=MOVE_STEP; break; //Down пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 		default: res=FALSE;
 	}
 	else
 	{
-		//перенос
+		//пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		switch(nChar)
 		{
-			case 38:	m_Percpective.dy+= MOVE_STEP; break; // вверх
-			case 40: 	m_Percpective.dy-= MOVE_STEP; break; // вниз
-			case 37: 	m_Percpective.dx-= MOVE_STEP; break; // влево
-			case 39:    m_Percpective.dx+= MOVE_STEP; break; // вправо
-			// клавиша P вкл/выкл перспективные преобразования
+			case 38:	m_Percpective.dy+= MOVE_STEP; break; // пїЅпїЅпїЅпїЅпїЅ
+			case 40: 	m_Percpective.dy-= MOVE_STEP; break; // пїЅпїЅпїЅпїЅ
+			case 37: 	m_Percpective.dx-= MOVE_STEP; break; // пїЅпїЅпїЅпїЅпїЅ
+			case 39:    m_Percpective.dx+= MOVE_STEP; break; // пїЅпїЅпїЅпїЅпїЅпїЅ
+			// пїЅпїЅпїЅпїЅпїЅпїЅпїЅ P пїЅпїЅпїЅ/пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			case 80:    m_Percpective.with_perspective=!m_Percpective.with_perspective;
 						break; 
 			default:	res=FALSE;
 		}	
 	}
 	if(res)
-		// Расчет проекции
+		// пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		MakeProjection();
 	return res;
 };
 
 
 /////////////////////////////////////////////////////////////////////////////////
-// Глобальные функции для работы с поверхностями
+// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 
 int AddRsection(C3DShape *pShape, POINT3D *pSur, int x_size, int y_size, double level, COLORREF color)
 {
 	if(x_size<2 || y_size<2) return 0;
-	// Полигон для временного хранения точек линии уровня
+	// пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 	C3DPolygon *pTempPolygon=new C3DPolygon();
 	if(pTempPolygon==NULL) return 0; 
-	// Разбиваем поверхность на треугольники и
-	// пробуем найти пересечение для каждого треугольника и плоскости level.
-	// Точки пересечения добавляем в pTempPolygon
+	// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ
+	// пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ level.
+	// пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ pTempPolygon
 	for(int x=0, y=0; y<y_size-1; y++)
 		for(int x=0;  x<x_size-1; x++)
 		{
 			AddTriangleSection(pTempPolygon, &pSur[y*x_size+x], &pSur[(y+1)*x_size+x+1], &pSur[y*x_size+x+1], level);
 			AddTriangleSection(pTempPolygon, &pSur[y*x_size+x], &pSur[(y+1)*x_size+x], &pSur[(y+1)*x_size+x+1], level);
 		}
-	// Из полученного набора точек создаем аккуратные полигончики
-	// Для упрощения работы с точками получим ссылку на данные
-	// Это конечно не лучшая иллюстрация принципов ООП, зато удобно :)
+	// пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+	// пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+	// пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ :)
 	CArray <POINT3D, POINT3D> &TempPointsArray=pTempPolygon->m_3DPointsArray;
 	
 	int pos=0, posmin=0;
 	POINT3D EndSegPoint;
-	double D=0, dcur=0, dmin=0; // расстояние между точками
+	double D=0, dcur=0, dmin=0; // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	C3DPolygon *pSeg;
-	BOOL fContinueSeg=TRUE; // флаг "продолжить текущий сегмент"
-	// Вычисляем эталонное расстояние между точками - диагональ сетки на плоскости
+	BOOL fContinueSeg=TRUE; // пїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
+	// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	POINT3D P1=pSur[0], P2=pSur[x_size+1];	P1.z=P2.z=0;
 	D=Dist(&P1, &P2);  
-	// Пока во временном массиве осталась хотя бы пара точек
-	// cсоздаем из массива сегменты сечения
+	// пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+	// cпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	while(TempPointsArray.GetSize()-1>0)
 	{
-		// Новый сегмент - полигон
+		// пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		pSeg=new C3DPolygon();	fContinueSeg=TRUE;
 		if(pSeg==NULL) return 0;
-		// Установим цвет
+		// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 		pSeg->SetPen(color);
-		// Первая точка-начало и конец сегмента
+		// пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		pSeg->AddPoint(TempPointsArray[0]);
 		EndSegPoint=TempPointsArray[0];
-		// Удаляем точку из общего массива точек
+		// пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 		TempPointsArray.RemoveAt(0);
-		// Продолжаем полигон
+		// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		while(fContinueSeg )
 		{	
 			posmin=0;
 			dmin=D*2;
-			// С начала массива
-			// Выбираем ближайшую к концу сегмента точку 
+			// пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+			// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ 
 			for(pos=0; pos<TempPointsArray.GetSize(); pos++)
 			{
 			  dcur=Dist(&EndSegPoint, &TempPointsArray[pos]);
 			  if(dcur<dmin) 
-			    {dmin=dcur; posmin=pos;}//запоминаем позицию(номер) ближайшей точки
+			    {dmin=dcur; posmin=pos;}//пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ(пїЅпїЅпїЅпїЅпїЅ) пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 			}
-			if(dmin<=D) //расстояние до ближайшей точки меньше эталонного,
+			if(dmin<=D) //пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ,
 			{	
-				//но все-таки точка не совпадает с концом сегмента,
-				//поэтому добавим ее в сегмент
+				//пїЅпїЅ пїЅпїЅпїЅ-пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ,
+				//пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				if(dmin>D/1000) 
 				{
-					//Ближайшую точу в сегмент
+					//пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 					pSeg->AddPoint(TempPointsArray[posmin]);
-					//Новая точка становиться концом сегмента
+					//пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 					EndSegPoint=TempPointsArray[posmin];
 				}
 
-				//Удаляем эту точку
+				//пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 				TempPointsArray.RemoveAt(posmin);
 			}
-			else //не нашли близкой к концу точки- закрываем сегмент
+			else //пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				fContinueSeg=FALSE;
 		} ;
-		//Проверим, может стоит замкнуть сегмент
+		//пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		if(pSeg->m_3DPointsArray.GetSize()>2)
 			if(Dist(&pSeg->m_3DPointsArray[0], &pSeg->m_3DPointsArray[pSeg->m_3DPointsArray.GetSize()-1])<D)
 				pSeg->AddPoint(pSeg->m_3DPointsArray[0]);
 		
 			
-		//Добавляем полигон в фигуру 
+		//пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ 
 		pShape->AddPolygon(pSeg);
 	} 	
-	//Временный полигон нам больше не нужен
+	//пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 	delete pTempPolygon;
 	return 1;
 }
@@ -606,29 +734,29 @@ void AddTriangleSection(C3DPolygon *p3DPolygon, POINT3D *pP1, POINT3D *pP2, POIN
 	int  f1,f2,f3;
 	double x1,x2,x3,y1,y2,y3;
 	POINT3D P1, P2;
-	if(	!((pP1->z==level)&&(pP2->z==level)&&(pP3->z==level)) && //треугольник в плоскости
-   		!((pP1->z>level)&&(pP2->z>level)&&(pP3->z>level)) &&   //треугольник и плоскость не пересекаются
-		!((pP1->z<level)&&(pP2->z<level)&&(pP3->z<level)) )	   //треугольник и плоскость не пересекаются
+	if(	!((pP1->z==level)&&(pP2->z==level)&&(pP3->z==level)) && //пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+   		!((pP1->z>level)&&(pP2->z>level)&&(pP3->z>level)) &&   //пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+		!((pP1->z<level)&&(pP2->z<level)&&(pP3->z<level)) )	   //пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 
-   	if((pP1->z==level)&&(pP2->z==level))	//сторона в плоскости - добавляем
+   	if((pP1->z==level)&&(pP2->z==level))	//пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
    	{
 		p3DPolygon->AddPoint(*pP1);
 		p3DPolygon->AddPoint(*pP2);
    	}
 	else
-		if((pP2->z==level)&&(pP3->z==level)) //сторона в плоскости - добавляем
+		if((pP2->z==level)&&(pP3->z==level)) //пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
    		{ 
    			p3DPolygon->AddPoint(*pP2);
 			p3DPolygon->AddPoint(*pP3);
 		}
    		else
-   			if((pP3->z==level)&&(pP1->z==level)) //сторона в плоскости - добавляем
+   			if((pP3->z==level)&&(pP1->z==level)) //пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
    		    { 
 	   			p3DPolygon->AddPoint(*pP3);
 				p3DPolygon->AddPoint(*pP1);
 			}
    			else
-   			{	// Находим 	пересечение каждой стороны треугольника с плоскостью
+   			{	// пїЅпїЅпїЅпїЅпїЅпїЅпїЅ 	пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				 f1=CutCross(level,pP1, pP2, x1, y1); 
 				 f2=CutCross(level,pP2, pP3, x2, y2);
 				 f3=CutCross(level,pP3, pP1, x3, y3);
@@ -657,9 +785,9 @@ void AddTriangleSection(C3DPolygon *p3DPolygon, POINT3D *pP1, POINT3D *pP2, POIN
 }
 
 int CutCross(double level, POINT3D *pP1, POINT3D *pP2, double &x, double &y)
-{ if( (pP1->z<level && pP2->z<level) || //отрезок под плоскостью level
-      (pP1->z>level && pP2->z>level) ||	//отрезок над плоскостью level
-	  (pP1->z==pP2->z)  ) 	 //отрезок в плоскости level
+{ if( (pP1->z<level && pP2->z<level) || //пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ level
+      (pP1->z>level && pP2->z>level) ||	//пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ level
+	  (pP1->z==pP2->z)  ) 	 //пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ level
 		{x=pP1->x; y=pP1->y; return 0;} 
   else
     {

@@ -9,13 +9,15 @@
 #pragma once
 #endif // _MSC_VER > 1000
 
-// Определение операций
+// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 #define OP_NOOPER	0
 #define OP_LINE		1
 #define OP_POINT	2
 #define OP_CIRCLE	3
 #define OP_SQUARE	4
 #define OP_SURFACE	5
+#define OP_ROUNDRECT	6
+#define OP_ELLIPSE	7
 
 #define OP_SELECT	10
 
@@ -26,23 +28,23 @@ protected: // create from serialization only
 	CPainterView();
 	DECLARE_DYNCREATE(CPainterView)
 
-// Данные
+// пїЅпїЅпїЅпїЅпїЅпїЅ
 public:
-	// Текущая операция
+	// пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	int m_CurOper;
-	// Курсоры различных операций
-	HCURSOR m_hcurCircle;	// рисуем круг
-	HCURSOR m_hcurSquare;	// рисуем квадрат
-	HCURSOR m_hcurPolygon;	// рисуем полилинию или полигон
-	HCURSOR m_hcurSurface;	// рисуем поверхность
-	// Курсор "по умолчанию"
-	HCURSOR m_hcurDefault;	// используем в операции выбора
+	// пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+	HCURSOR m_hcurCircle;	// пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
+	HCURSOR m_hcurSquare;	// пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+	HCURSOR m_hcurPolygon;	// пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+	HCURSOR m_hcurSurface;	// пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+	// пїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
+	HCURSOR m_hcurDefault;	// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 
-	// Начальная и текущая точки операции 
+	// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ 
 	CPoint	m_FirstPoint, m_CurMovePoint;
-	// Индикатор нажатия клавиш Shift, Ctrl
+	// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ Shift, Ctrl
 	UINT m_nMyFlags;
-// Методы
+// пїЅпїЅпїЅпїЅпїЅпїЅ
 	CPainterDoc* GetDocument();
 	void AddShape(int shape, CPoint first_point, CPoint second_point);
 	CBasePoint* AddSurface(CPoint first_point, int size);
@@ -82,6 +84,8 @@ protected:
 	afx_msg void OnEditAddshapePoint();
 	afx_msg void OnEditAddshapeCircle();
 	afx_msg void OnEditAddshapeSquare();
+	afx_msg void OnEditAddshapeRoundrect();
+	afx_msg void OnEditAddshapeEllipse();
 	afx_msg void OnEditSelect();
 	afx_msg void OnLButtonUp(UINT nFlags, CPoint point);
 	afx_msg void OnMouseMove(UINT nFlags, CPoint point);
