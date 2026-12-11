@@ -1,4 +1,4 @@
-// PainterDoc.h : interface of the CPainterDoc class
+// painterdoc.h: interface of the cpainterdoc class
 //
 /////////////////////////////////////////////////////////////////////////////
 
@@ -7,7 +7,7 @@
 
 #if _MSC_VER > 1000
 #pragma once
-#endif // _MSC_VER > 1000
+#endif // end compiler version check
 
 
 #define TOP			0
@@ -22,38 +22,38 @@ protected:
 	CPainterDoc();
 	DECLARE_DYNCREATE(CPainterDoc)
 
-// Данные
+// sheet settings
 public:
-	// Ширина листа
+	// sheet width
 	WORD m_wSheet_Width;
-	// Высота листа
+	// sheet height
 	WORD m_wSheet_Height;
-	// Режим отображения
+	// map mode
 	WORD m_wMap_Mode;
 
-	// Список указателей на объекты-фигуры
+	// shapes in drawing order
 	CTypedPtrList<CObList, CBasePoint*> m_ShapesList;
-	// Указатель на выбранную фигуру
+	// selected shape
 	CBasePoint* m_pSelShape;  
 
 	
-// Методы
+// operations
 public:
-	// Очистка списка объектов
+	// delete all shapes
 	void ClearShapesList();
-	// Выбор активной фигуры
+	// select a shape at the given point
 	CBasePoint* SelectShape(CPoint point);
-	// Изменение порядка следования активной фигуры в списке фигур
+	// change the selected shape's position in the drawing order
 	BOOL ChangeOrder(int code);
-	// Удалить выделенную фигуру
+	// delete the selected shape
 	BOOL DeleteSelected();
 
-	// Установить шаблон для выделенной фигуры
+	// set the pattern for the selected shape
 	void SetPatternForSelected(UINT Pattern_ID);
 
 
-// Overrides
-	// ClassWizard generated virtual function overrides
+// overrides
+	// classwizard generated virtual function overrides
 	//{{AFX_VIRTUAL(CPainterDoc)
 	public:
 	virtual BOOL OnNewDocument();
@@ -61,7 +61,7 @@ public:
 	virtual BOOL OnOpenDocument(LPCTSTR lpszPathName);
 	//}}AFX_VIRTUAL
 
-// Implementation
+// implementation
 public:
 	virtual ~CPainterDoc();
 #ifdef _DEBUG
@@ -71,7 +71,7 @@ public:
 
 protected:
 
-// Generated message map functions
+// generated message map functions
 protected:
 	//{{AFX_MSG(CPainterDoc)
 	afx_msg void OnFilePageproperty();
@@ -82,6 +82,6 @@ protected:
 /////////////////////////////////////////////////////////////////////////////
 
 //{{AFX_INSERT_LOCATION}}
-// Microsoft Visual C++ will insert additional declarations immediately before the previous line.
+// microsoft visual c++ inserts declarations before this line
 
-#endif // !defined(AFX_PAINTERDOC_H__F8B9924B_79CF_11D5_BB4A_20804AC10000__INCLUDED_)
+#endif // end include guard

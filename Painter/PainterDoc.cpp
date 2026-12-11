@@ -1,4 +1,4 @@
-// PainterDoc.cpp : implementation of the CPainterDoc class
+// painterdoc.cpp: implementation of the cpainterdoc class
 //
 
 #include "stdafx.h"
@@ -16,7 +16,7 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 /////////////////////////////////////////////////////////////////////////////
-// CPainterDoc
+// cpainterdoc
 
 IMPLEMENT_DYNCREATE(CPainterDoc, CDocument)
 
@@ -27,22 +27,22 @@ BEGIN_MESSAGE_MAP(CPainterDoc, CDocument)
 END_MESSAGE_MAP()
 
 /////////////////////////////////////////////////////////////////////////////
-// CPainterDoc construction/destruction
+// cpainterdoc construction and destruction
 
 CPainterDoc::CPainterDoc()
 {
-	// Режим отображения 1 лог. ед. = 0.01 мм
+	// use hundredths of a millimeter as the map unit
 	m_wMap_Mode = MM_HIMETRIC;
-	// Размер листа формата А4
+	// set the default sheet size to a4
 	m_wSheet_Width = 21000;
 	m_wSheet_Height = 29700;
-	// Нет выбранной фигуры
+	// clear the selected shape
 	m_pSelShape=NULL;
 }
 
 CPainterDoc::~CPainterDoc()
 {
-	// Очистили список фигур
+	// delete all shapes
 	ClearShapesList();
 }
 
@@ -51,15 +51,15 @@ BOOL CPainterDoc::OnNewDocument()
 	if (!CDocument::OnNewDocument())
 		return FALSE;
 
-	// TODO: add reinitialization code here
-	// (SDI documents will reuse this document)
+	// todo: add document reinitialization here
+	// sdi documents reuse this document
 	
-	// Нет выбранной фигуры
+	// clear the selected shape
 	m_pSelShape=NULL;
 
-	// Очистили список фигур
+	// delete all shapes
 	ClearShapesList();
-	// Перерисовали
+	// update all views
 	UpdateAllViews(NULL);
 
 	return TRUE;
@@ -68,62 +68,62 @@ BOOL CPainterDoc::OnNewDocument()
 
 
 /////////////////////////////////////////////////////////////////////////////
-// CPainterDoc serialization
+// cpainterdoc serialization
 
 void CPainterDoc::Serialize(CArchive& ar)
 {
 	CString version;
-	// Количество точек
+	// store the document version
 	WORD Index=0, i=0, version_n=0; 
 	CPoint point;
 
 	CBasePoint *pPolygon=NULL; 
-	if (ar.IsStoring()) // сохнаняем 
+	if (ar.IsStoring()) // saving
 	{
-		// Версию формата наших рисунков
+		// write the current version
 		version_n=3;
 		version.Format(_T("pr%d"), version_n);
 		ar << version;
-		// Режим отображения 
+		// write the map mode
 		ar << m_wMap_Mode;
-		// Размер листа 
+		// write the sheet size
 		ar << m_wSheet_Width;
 		ar << m_wSheet_Height;
 	}
-	else // загружаем
+	else // loading
 	{
-		// Версию формата
+		// read the document version
 		ar >> version;
 		//
 		version_n=atoi((LPCSTR)(LPCTSTR)version.Right(1));
-		switch(version_n) // в зависимости от версии формата 
+		switch(version_n) // load data for the detected version
 		{
 			case 2:
 				pPolygon=new CPolygon;
 				pPolygon->SetPen(RGB(0,0,0), 50, PS_GEOMETRIC);
 				ar >> Index;
-				// Загружаем значения координат точек
+				// load the polygon points
 				for(i=0; i<Index; i++)
 				{
 					ar >> point;
 					((CPolygon*)pPolygon)->m_PointsArray.Add(point);
 				}
 			case 3:
-				// Режим отображения 
+				// read the map mode
 				ar >> m_wMap_Mode;
-				// Размер листа 
+				// read the sheet size
 				ar >> m_wSheet_Width;
 				ar >> m_wSheet_Height;
 				break;
 			default: 
-				AfxMessageBox(_T("Неизвестный формат"), MB_OK);
+				AfxMessageBox(_T("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ"), MB_OK);
 				return;
 		}//switch(version)
 	}
 	
-	// Выполняем сериализацию списка фигур
+	// serialize the shape list
 	m_ShapesList.Serialize(ar); 
-	// Добавляем объект-полигон в голову списка
+	// add the converted legacy shape to the list
 	if(pPolygon!=NULL)
 		m_ShapesList.AddHead(pPolygon);
 }
@@ -131,7 +131,7 @@ void CPainterDoc::Serialize(CArchive& ar)
 
 
 /////////////////////////////////////////////////////////////////////////////
-// CPainterDoc diagnostics
+// cpainterdoc diagnostics
 
 #ifdef _DEBUG
 void CPainterDoc::AssertValid() const
@@ -143,28 +143,26 @@ void CPainterDoc::Dump(CDumpContext& dc) const
 {
 	CDocument::Dump(dc);
 }
-#endif //_DEBUG
+#endif // end debug check
 
 /////////////////////////////////////////////////////////////////////////////
-// CPainterDoc commands
+// cpainterdoc commands
 
 
 void CPainterDoc::OnFilePageproperty() 
 {
-	// TODO: Add your command handler code here
-	//создаем объект - Диалог свойств листа
+	// todo: handle page property changes
 	CPagePropertyDlg PPDlg;
-	//инициализируем параметры диалога текущими значениями
-	//делим на 100, т.к. в диалоге размеры в мм
+	// convert the sheet size from hundredths of a millimeter
 	PPDlg.m_uWidth=m_wSheet_Width/100;
 	PPDlg.m_uHeight=m_wSheet_Height/100;
-	//вызываем диалог
+	// show the dialog
 	if(PPDlg.DoModal()==IDOK)
-	{	//запоминаем новые значения
-		//умножаем на 100, т.к. 1 лог. ед. = 0.01 мм 
+	{	// apply the new sheet size
+		// convert back to hundredths of a millimeter
 		m_wSheet_Width=PPDlg.m_uWidth*100;
 		m_wSheet_Height=PPDlg.m_uHeight*100;
-		//обновляем облик
+		// update all views
 		UpdateAllViews(NULL);
 	}
 	
@@ -172,31 +170,31 @@ void CPainterDoc::OnFilePageproperty()
 
 void CPainterDoc::ClearShapesList()
 {
-	// Очистили список объектов
+	// delete every shape
 	POSITION pos=NULL;
-	while(m_ShapesList.GetCount()>0) //пока в списке есть фигуры
-		delete m_ShapesList.RemoveHead();//удаляем первую из них
+	while(m_ShapesList.GetCount()>0) // while shapes remain
+		delete m_ShapesList.RemoveHead(); // delete the first shape
 }
 
 CBasePoint* CPainterDoc::SelectShape(CPoint point)
 {
-	// Объект-область
+	// prepare a region for hit testing
 	CRgn Rgn;
-	// Указатель на элемент списка
+	// get the list position
 	POSITION pos=NULL;
-	// Начиная с хвоста списка
+	// start with the last shape
 	if(m_ShapesList.GetCount()>0) pos=m_ShapesList.GetTailPosition();
-	// проверим попадает ли точка point в какю-либо из фигур
+	// search from the top of the drawing order
 	while(pos!=NULL) 
 	{
 		m_pSelShape=m_ShapesList.GetPrev(pos);
-		// Очистим объект - область
+		// clear the previous region
 		Rgn.DeleteObject();
 		m_pSelShape->GetRegion(Rgn);
-		// Точка попадает в фигуру - возвращаем указатель на фигуру
+		// return the first shape that contains the point
 		if(Rgn.PtInRegion(point) ) return m_pSelShape;
 	}
-	// Если добрались до этого места, значит, не попали ни в какую фигуру
+	// clear the selection when no shape contains the point
 	return (m_pSelShape=NULL);
 };
 
@@ -204,19 +202,18 @@ BOOL CPainterDoc::ChangeOrder(int code)
 {
 	if(m_pSelShape==NULL) return FALSE;
 	CBasePoint *pShape=NULL;
-	// Указатель на елемент списка
+	// locate the selected shape in the list
 	POSITION pos=NULL, pastpos=NULL;
-	// Начнем поиск с хвоста списка
+	// start with the last shape
 	if(m_ShapesList.GetCount()>0) pos=m_ShapesList.GetTailPosition();
-	// Найдем позицию объекта в списке
+	// find the selected shape
 	while(pos!=NULL) 
 	{
 		if(m_pSelShape==m_ShapesList.GetAt(pos)) break;
 		m_ShapesList.GetPrev(pos);
 	}
 	if(pos==NULL) return FALSE;
-	// Нашли элемент с указателем на выделенный объект
-	// меняем позицию элемента в списке 
+	// move the selected shape to the requested position
 	switch(code)
 	{
 		case TOP:
@@ -254,17 +251,17 @@ BOOL CPainterDoc::DeleteSelected()
 {
 	if(m_pSelShape==NULL) return FALSE;
 	CBasePoint *pShape=NULL;
-	// Указатель на элемент списка
+	// locate the selected shape in the list
 	POSITION pos=NULL, pastpos=NULL;
-	// Начиная с хвоста списка
+	// start with the last shape
 	if(m_ShapesList.GetCount()>0) pos=m_ShapesList.GetTailPosition();
-	// Найдем позицию объекта в списке
+	// find the selected shape
 	while(pos!=NULL) 
 	{
 		if(m_pSelShape==m_ShapesList.GetAt(pos)) break;
 		m_ShapesList.GetPrev(pos);
 	}
-	if(pos!=NULL) // нащли его позицию
+	if(pos!=NULL) // delete the selected shape
 	{
 		m_ShapesList.RemoveAt(pos);
 		delete m_pSelShape;
@@ -276,15 +273,15 @@ BOOL CPainterDoc::DeleteSelected()
 
 BOOL CPainterDoc::OnOpenDocument(LPCTSTR lpszPathName) 
 {
-	// Нет выбранной фигуры
+	// clear the selected shape
 	m_pSelShape=NULL;
-	// Очистили список фигур
+	// delete all shapes
 	ClearShapesList();
 
 	if (!CDocument::OnOpenDocument(lpszPathName))
 		return FALSE;
 	
-	// TODO: Add your specialized creation code here
+	// todo: add document setup here
 	
 	return TRUE;
 }

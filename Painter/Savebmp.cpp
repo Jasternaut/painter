@@ -8,11 +8,11 @@ PBITMAPINFO CreateBitmapInfoStruct(HBITMAP hBmp)
     PBITMAPINFO pbmi; 
     WORD    cClrBits; 
  
-    // Получаем размер картинки и количество бит на пиксел (формат цвета)
+    // get the bitmap dimensions and color depth
     if (!GetObject(hBmp, sizeof(BITMAP), (LPSTR)&bmp)) 
         return NULL;
 	
-    // Преобразование формата цвета к стандартному числу бит
+    // limit the color depth to 24 bits
 	if(bmp.bmBitsPixel>24) bmp.bmBitsPixel=24;
     cClrBits = (WORD)(bmp.bmBitsPixel); 
     if (cClrBits == 1) 
@@ -26,16 +26,16 @@ PBITMAPINFO CreateBitmapInfoStruct(HBITMAP hBmp)
     else 
         cClrBits = 24; 
     
-    // Выделяем память для структуры  BITMAPINFO
-	// с учетом размера структуры BITMAPINFOHEADER  
-	if (cClrBits < 16)  // учитываем также палитру цветов (массив структур RGBQUAD)
+    // allocate memory for the bitmap information
+	// include a color table for indexed images
+	if (cClrBits < 16)  // allocate the color table
 		pbmi = (PBITMAPINFO) new BYTE[	sizeof(BITMAPINFOHEADER) +
 										sizeof(RGBQUAD) * (1<<cClrBits)];
-    else  // палитры нет
+    else  // allocate only the header
 		pbmi = (PBITMAPINFO) new BYTE[ sizeof(BITMAPINFOHEADER)];
 
   
-    // Заполняем поля структуры BITMAPINFO
+    // initialize the bitmap information header
     pbmi->bmiHeader.biSize = sizeof(BITMAPINFOHEADER); 
     pbmi->bmiHeader.biWidth = bmp.bmWidth; 
     pbmi->bmiHeader.biHeight = bmp.bmHeight; 
@@ -46,18 +46,15 @@ PBITMAPINFO CreateBitmapInfoStruct(HBITMAP hBmp)
 
     if (cClrBits < 16) 
         pbmi->bmiHeader.biClrUsed = (1<<cClrBits);
-     // Сжимать картинку не собираемся - ставим флаг BI_RGB 
+     // use uncompressed bitmap data
 	pbmi->bmiHeader.biCompression = BI_RGB; 
  
-	// Вычисляем количество байт, требуемых для хранения изображения
-	// с учетом количества пикселов и бит на пиксел.
-    // В файле BMP строки должны быть выровнены на границу 4 байт,
-	// поэтому длина строки в байтах определяется с помощью 
-	// специального макроса (см. файл savebmp.h)
+	// calculate the image size with rows aligned to four bytes
+	// see the bytesperline macro in savebmp.h
     pbmi->bmiHeader.biSizeImage =	BYTESPERLINE(pbmi->bmiHeader.biWidth, cClrBits)*
 									pbmi->bmiHeader.biHeight; 
  
-    // Считаем что все цвета нашей картинки важны 
+    // no colors are marked as important
     pbmi->bmiHeader.biClrImportant = 0; 
  
     return pbmi; 
@@ -67,30 +64,29 @@ PBITMAPINFO CreateBitmapInfoStruct(HBITMAP hBmp)
 BOOL SaveBitmapToBMPFile(CString &FileName, CBitmap &BMP, CDC &DC) 
  { 
  
-    HANDLE hf=NULL;             // указатель на файл
-    BITMAPFILEHEADER hdr;       // заголовок BMP файла
-    PBITMAPINFOHEADER pbih;     // заголовок картинки
-    BYTE * pBits=NULL;			// указатель на растровые данные
-    DWORD dwWidthBytes=0;       // длина строки растровых данных в байтах
-    DWORD dwTmp=0;			    // для временных потребностей
+	HANDLE hf=NULL;             // file handle
+	BITMAPFILEHEADER hdr;       // bitmap file header
+	PBITMAPINFOHEADER pbih;     // bitmap information header
+	BYTE * pBits=NULL;			// pixel data
+	DWORD dwWidthBytes=0;       // bytes per bitmap row
+	DWORD dwTmp=0;		    // bytes written
 
-	//Создаем структуру - заголовок растра
+	// create the bitmap information structure
 	PBITMAPINFO pbmi=CreateBitmapInfoStruct((HBITMAP)BMP);
  
     pbih = (PBITMAPINFOHEADER) pbmi; 
 	
-	// Выделяем память под растровые данные
+	// allocate memory for the pixel data
 	pBits =  new BYTE[pbih->biSizeImage];
     if (!pBits) return FALSE; 
 
-    // Получаем растровые данные 
-	// и таблицу цветов (массив стркутур RGBQUAD) если она есть
+    // read the bitmap pixel data
 	if (!GetDIBits(DC.m_hDC, (HBITMAP)BMP, 0, (WORD) pbih->biHeight, 
                    pBits, pbmi, DIB_RGB_COLORS)) 
        return FALSE; 
 		
  
-    // Создаем файл на диске
+    // create the output file
     hf = CreateFile(FileName, 
                    GENERIC_READ | GENERIC_WRITE, 
                    (DWORD) 0, 
@@ -99,41 +95,40 @@ BOOL SaveBitmapToBMPFile(CString &FileName, CBitmap &BMP, CDC &DC)
                    FILE_ATTRIBUTE_NORMAL, 
                    (HANDLE) NULL); 
     if (hf == INVALID_HANDLE_VALUE) return FALSE; 
-	// Идентификатор типа файла BMP: 0x42 = "B" 0x4d = "M"  
+	// set the bmp file signature
     hdr.bfType = 0x4d42;        
  
-    // Размер всего файла вместе с заголовками и данными
+    // calculate the total file size
     hdr.bfSize = (DWORD) (sizeof(BITMAPFILEHEADER) + 
 					pbih->biSize + pbih->biClrUsed 
 					* sizeof(RGBQUAD) + pbih->biSizeImage); 
     hdr.bfReserved1 = 0; 
     hdr.bfReserved2 = 0; 
  
-    // Вычисляем смещение до начала растровых данных
+    // set the offset to the pixel data
     hdr.bfOffBits = (DWORD) sizeof(BITMAPFILEHEADER) + 
                     pbih->biSize + pbih->biClrUsed 
                     * sizeof (RGBQUAD); 
  
-    // Записываем заголовок файла - структуру BITMAPFILEHEADER
+    // write the bitmap file header
     if (!WriteFile(hf, (LPVOID) &hdr, sizeof(BITMAPFILEHEADER), 
        (LPDWORD) &dwTmp, (LPOVERLAPPED) NULL)) 
        return FALSE;
  
-    // Записываем заголовок картинки - структуру BITMAPINFOHEADER
-	// и палитру - массив RGBQUAD 
+    // write the bitmap information header and color table
  
     if (!WriteFile(hf, (LPVOID) pbih, sizeof(BITMAPINFOHEADER) 
                   + pbih->biClrUsed * sizeof (RGBQUAD), 
                   (LPDWORD) &dwTmp, (LPOVERLAPPED) NULL)) 
        return FALSE;
  
-    // Записываем растровые данные
+	// write the pixel rows
 	dwWidthBytes = BYTESPERLINE(pbih->biWidth, pbih->biBitCount);
 	LONG i=0, j=0;
-    BYTE	*pCurStr=NULL;		// указатель на текущую строку
+	BYTE	*pCurStr=NULL;		// current row pointer
 	
 	pCurStr=pBits;
-	for(i=0; i<pbih->biHeight; i++) // записываем по строкам
+	for(i=0; i<pbih->biHeight; i++) // write each row
 	{
 		if (!WriteFile(hf, (LPSTR) pCurStr, (int) dwWidthBytes, 
                          (LPDWORD) &dwTmp, (LPOVERLAPPED) NULL)) 
@@ -141,10 +136,10 @@ BOOL SaveBitmapToBMPFile(CString &FileName, CBitmap &BMP, CDC &DC)
 		pCurStr+=dwWidthBytes;
     }
  
-    // Закрываем файл
+    // close the output file
      if (!CloseHandle(hf)) return FALSE; 
  
-    // Освобождаем память
+    // free the allocated memory
     if(pBits!=NULL) delete[] pBits;
 	if(pbmi!=NULL) delete[] pbmi;
 	return TRUE;

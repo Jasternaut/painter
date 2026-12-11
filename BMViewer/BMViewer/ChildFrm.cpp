@@ -1,4 +1,4 @@
-// ChildFrm.cpp : implementation of the CChildFrame class
+// childfrm.cpp: implementation of the cchildframe class
 //
 
 #include "stdafx.h"
@@ -13,23 +13,23 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 /////////////////////////////////////////////////////////////////////////////
-// CChildFrame
+// cchildframe
 
 IMPLEMENT_DYNCREATE(CChildFrame, CMDIChildWnd)
 
 BEGIN_MESSAGE_MAP(CChildFrame, CMDIChildWnd)
 	//{{AFX_MSG_MAP(CChildFrame)
-		// NOTE - the ClassWizard will add and remove mapping macros here.
-		//    DO NOT EDIT what you see in these blocks of generated code !
+		// classwizard adds and removes mapping macros here
+		// do not edit these generated code blocks
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
 /////////////////////////////////////////////////////////////////////////////
-// CChildFrame construction/destruction
+// cchildframe construction and destruction
 
 CChildFrame::CChildFrame()
 {
-	// TODO: add member initialization code here
+	// todo: add member initialization here
 	
 }
 
@@ -39,8 +39,7 @@ CChildFrame::~CChildFrame()
 
 BOOL CChildFrame::PreCreateWindow(CREATESTRUCT& cs)
 {
-	// TODO: Modify the Window class or styles here by modifying
-	//  the CREATESTRUCT cs
+	// todo: change the window class or styles in the createstruct
 
 	if( !CMDIChildWnd::PreCreateWindow(cs) )
 		return FALSE;
@@ -51,7 +50,7 @@ BOOL CChildFrame::PreCreateWindow(CREATESTRUCT& cs)
 
 
 /////////////////////////////////////////////////////////////////////////////
-// CChildFrame diagnostics
+// cchildframe diagnostics
 
 #ifdef _DEBUG
 void CChildFrame::AssertValid() const
@@ -64,19 +63,19 @@ void CChildFrame::Dump(CDumpContext& dc) const
 	CMDIChildWnd::Dump(dc);
 }
 
-#endif //_DEBUG
+#endif // end debug check
 
 /////////////////////////////////////////////////////////////////////////////
-// CChildFrame message handlers
+// cchildframe message handlers
 
 BOOL CChildFrame::OnCreateClient(LPCREATESTRUCT lpcs, CCreateContext* pContext) 
 {
-	// TODO: Add your specialized code here and/or call the base class
+	// todo: add child window setup or call the base class
 	
 //	return CMDIChildWnd::OnCreateClient(lpcs, pContext);
 	return m_wndSplitter.Create( this,
-		2, 2,                 // Максимальное количество строк и столбцов
-		CSize( 10, 10 ),      // Минимальный размер окна
+		2, 2,                 // number of rows and columns
+		CSize( 10, 10 ),      // minimum pane size
 		pContext );
 	
 }

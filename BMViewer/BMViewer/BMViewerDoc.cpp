@@ -1,4 +1,4 @@
-// BMDoc.cpp : implementation of the CBMDoc class
+// bmdoc.cpp: implementation of the cbmdoc class
 //
 
 #include "stdafx.h"
@@ -18,7 +18,7 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 /////////////////////////////////////////////////////////////////////////////
-// CBMDoc
+// cbmdoc
 
 IMPLEMENT_DYNCREATE(CBMDoc, CDocument)
 
@@ -50,11 +50,11 @@ BEGIN_MESSAGE_MAP(CBMDoc, CDocument)
 END_MESSAGE_MAP()
 
 /////////////////////////////////////////////////////////////////////////////
-// CBMDoc construction/destruction
+// cbmdoc construction and destruction
 
 CBMDoc::CBMDoc():m_EventDoTransform(FALSE, TRUE) 
 {
-	// TODO: add one-time construction code here
+	// todo: add one-time construction code here
 	m_pCurBM=NULL;
 	m_bEditable=FALSE;
 	m_bEditHalf=FALSE;
@@ -73,30 +73,30 @@ BOOL CBMDoc::OnNewDocument()
 	if (!CDocument::OnNewDocument())
 		return FALSE;
 
-	// TODO: add reinitialization code here
-	// (SDI documents will reuse this document)
+	// todo: add document reinitialization here
+	// sdi documents reuse this document
 	return TRUE;
 }
 
 
 
 /////////////////////////////////////////////////////////////////////////////
-// CBMDoc serialization
+// cbmdoc serialization
 
 void CBMDoc::Serialize(CArchive& ar)
 {
 	if (ar.IsStoring())
 	{
-		// TODO: add storing code here
+		// todo: add storing code here
 	}
 	else
 	{
-		// TODO: add loading code here
+		// todo: add loading code here
 	}
 }
 
 /////////////////////////////////////////////////////////////////////////////
-// CBMDoc diagnostics
+// cbmdoc diagnostics
 
 #ifdef _DEBUG
 void CBMDoc::AssertValid() const
@@ -108,9 +108,9 @@ void CBMDoc::Dump(CDumpContext& dc) const
 {
 	CDocument::Dump(dc);
 }
-#endif //_DEBUG
+#endif // end debug check
 /////////////////////////////////////////////////////////////////////////////
-// CBMDoc operations
+// cbmdoc operations
 
 CSize CBMDoc::GetCurrentBMSize()
 {
@@ -162,7 +162,7 @@ UINT CBMDoc::ThreadProc(LPVOID pv)
 
     if (pDoc == NULL ||
         !pDoc->IsKindOf(RUNTIME_CLASS(CBMDoc)))
-    return 1;   // Не правильный параметр
+    return 1;   // invalid document
 
 	pDoc->TransformLoop();
 
@@ -178,16 +178,16 @@ void CBMDoc::TransformLoop()
 	m_bEditable=FALSE;
 	InformAllViews(UM_STARTTRANSFORM);
 	
-	CRaster	*pSBM=GetCurrentBMPtr(),	// источник
-			*pDBM=GetBufferBMPtr();		// приемник 
-	// Установили в фильтр источник и приемник преобразований
+	CRaster	*pSBM=GetCurrentBMPtr(),	// source bitmap
+			*pDBM=GetBufferBMPtr();		// destination bitmap
+	// give the source and destination bitmaps to the filter
 	m_pCurFilter->SetBuffers(pSBM, pDBM);
 
 	for(LONG y=0; y<pSBM->GetBMHeight(); y++)
 	{
-		// Процент выполнения
+		// update the progress percentage
 		InterlockedExchange(&m_lExecutedPercent, 100*y/pSBM->GetBMHeight());
-		// Проверим не решил ли прервать преобразование
+		// stop if a transform is no longer active
 		if(!m_EventDoTransform.Lock(0))
 		{
 			InformAllViews(UM_ENDOFTRANSFORM, FALSE, 0);
@@ -195,18 +195,18 @@ void CBMDoc::TransformLoop()
 			return;
 		}
 		LONG x=0;
-		if( m_bEditHalf ) // Преобразовать только половину изображения
+		if( m_bEditHalf ) // process only the right half of the image
 		{
-			// Первую половину картинки копируем в буфер без преобразования
+			// copy the left half before processing the right half
 			x=pSBM->GetBMWidth()/2;
 			BYTE *pSPix=NULL,  *pDPix=NULL;
-			// Указатели на начало строк
+			// get the first pixel in each row
 			if(	(pSPix=pSBM->GetPixPtr(0, y))!=NULL && 
 				(pDPix=pDBM->GetPixPtr(0, y))!=NULL)
-			// ВНИМАНИЕ! Предполагается, что 1 пиксел = 24 бита = 3 байта
+			// this copy assumes 24-bit pixels with three bytes per pixel
 			memcpy(pDPix, pSPix, 3*x); 
 		}
-		// Преобразование с использованием текущего фильтра
+		// process the selected part of the image
 		for(; x<pSBM->GetBMWidth(); x++)
 			m_pCurFilter->TransformPix(x, y);
 			
@@ -214,8 +214,8 @@ void CBMDoc::TransformLoop()
 	m_EventDoTransform.ResetEvent();
 	m_bEditable=TRUE;
 	
-	SwapBM();	// сделать буфер текущим изображением
-	SetModifiedFlag(); // флаг "данные изменились"
+	SwapBM();	// make the output bitmap current
+	SetModifiedFlag(); // mark the document as modified
 
 	InformAllViews(UM_ENDOFTRANSFORM, TRUE, 0);
 	return;
@@ -233,7 +233,7 @@ void CBMDoc::InformAllViews(UINT msg, WPARAM wPar/*=0*/, LPARAM lPar/*=0*/)
 
 void CBMDoc::DrawCurrent()
 {
-	// вывести изображение на виртуальный экран всех обликов
+	// refresh the virtual screen in every view
 	POSITION pos = GetFirstViewPosition();
 	while (pos != NULL)
 	{
@@ -245,18 +245,18 @@ void CBMDoc::DrawCurrent()
 
 
 /////////////////////////////////////////////////////////////////////////////
-// CBMDoc commands
+// cbmdoc commands
 
 BOOL CBMDoc::OnOpenDocument(LPCTSTR lpszPathName) 
 {
 	if (!CDocument::OnOpenDocument(lpszPathName))
 		return FALSE;
 	
-	// Загружаем в первый буфер
+	// load the image from the file
 	if(m_BM[0].LoadBMP(lpszPathName))
 	{
 		m_pCurBM=&m_BM[0];
-		//Умеем редактировать только RGB888 данные
+		// allow editing only for 24-bit rgb images
 		if(m_pCurBM->GetBMInfoPtr()->bmiHeader.biBitCount!=24)
 			m_bEditable=FALSE;
 		else
@@ -282,33 +282,33 @@ BOOL CBMDoc::OnSaveDocument(LPCTSTR lpszPathName)
 
 void CBMDoc::OnEditUndo() 
 {
-	SwapBM();			// сделать буфер текущим изображением
-	DrawCurrent();		// нарисовать 
-	SetModifiedFlag();	// флаг "данные изменились"
+	SwapBM();			// make the output bitmap current
+	DrawCurrent();		// refresh all views
+	SetModifiedFlag();	// mark the document as modified
 }
 
 void CBMDoc::OnEditHistogram() 
 {
 	const int Range=256;
-	DWORD Hist[Range]; // гистограмма из Range градаций яркости
+	DWORD Hist[Range]; // histogram bins
 
-	// Запросим гистограмму у текущего изображения
+	// calculate the histogram
 	if(m_pCurBM==NULL || !m_pCurBM->GetHistogham(Hist, Range))
 		return;
-	// Создаем объект-диалог
+	// open the histogram dialog
 	CHistDlg HDlg; 
-	// Передадим гистограмму в диалог
+	// pass the histogram data to the dialog
 	HDlg.SetData(Hist, Range);
-	// Покажем гистограмму
+	// show the dialog
 	if(HDlg.DoModal()==IDCANCEL) return;
-	// Требуется выполнить коррекцию контрастности	
+	// check whether the user selected an offset
 	if(HDlg.m_iOffset_b !=0 || HDlg.m_iOffset_t!=NULL) 
 	{
-		// Настраиваем фильтр гистограммы
+		// configure the histogram filter
 		m_HistogramFilter.Init(HDlg.m_iOffset_b, HDlg.m_iOffset_t);
-		// Делаем фильтр активным 
+		// select the filter
 		m_pCurFilter=&m_HistogramFilter;
-		// Выполняем преобразование
+		// start the transform
 		Transform();
 	}
 }

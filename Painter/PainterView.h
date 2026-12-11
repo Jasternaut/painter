@@ -1,4 +1,4 @@
-// PainterView.h : interface of the CPainterView class
+// painterview.h: interface of the cpainterview class
 //
 /////////////////////////////////////////////////////////////////////////////
 
@@ -7,9 +7,9 @@
 
 #if _MSC_VER > 1000
 #pragma once
-#endif // _MSC_VER > 1000
+#endif // end compiler version check
 
-// ����������� ��������
+// drawing operations
 #define OP_NOOPER	0
 #define OP_LINE		1
 #define OP_POINT	2
@@ -31,23 +31,23 @@ protected: // create from serialization only
 	CPainterView();
 	DECLARE_DYNCREATE(CPainterView)
 
-// ������
+// attributes
 public:
-	// ������� ��������
+	// current drawing operation
 	int m_CurOper;
-	// ������� ��������� ��������
-	HCURSOR m_hcurCircle;	// ������ ����
-	HCURSOR m_hcurSquare;	// ������ �������
-	HCURSOR m_hcurPolygon;	// ������ ��������� ��� �������
-	HCURSOR m_hcurSurface;	// ������ �����������
-	// ������ "�� ���������"
-	HCURSOR m_hcurDefault;	// ���������� � �������� ������
+	// cursor resources for drawing operations
+	HCURSOR m_hcurCircle;	// circle cursor
+	HCURSOR m_hcurSquare;	// square cursor
+	HCURSOR m_hcurPolygon;	// polygon cursor
+	HCURSOR m_hcurSurface;	// surface cursor
+	// default cursor
+	HCURSOR m_hcurDefault;	// default cursor handle
 
-	// ��������� � ������� ����� �������� 
+	// first and current pointer positions
 	CPoint	m_FirstPoint, m_CurMovePoint;
-	// ��������� ������� ������ Shift, Ctrl
+	// held modifier keys
 	UINT m_nMyFlags;
-// ������
+// operations
 	CPainterDoc* GetDocument();
 	void AddShape(int shape, CPoint first_point, CPoint second_point);
 	CBasePoint* AddSurface(CPoint first_point, int size);
@@ -55,11 +55,11 @@ public:
 	void DrawMoveLine(CPoint first_point, CPoint second_point);
 	void SaveBMP(CString &fname);
 	
-// Overrides
-	// ClassWizard generated virtual function overrides
+// overrides
+	// classwizard generated virtual function overrides
 	//{{AFX_VIRTUAL(CPainterView)
 	public:
-	virtual void OnDraw(CDC* pDC);  // overridden to draw this view
+	virtual void OnDraw(CDC* pDC);  // draw this view
 	virtual BOOL PreCreateWindow(CREATESTRUCT& cs);
 	virtual void OnPrepareDC(CDC* pDC, CPrintInfo* pInfo = NULL);
 	protected:
@@ -69,7 +69,7 @@ public:
 	virtual void OnUpdate(CView* pSender, LPARAM lHint, CObject* pHint);
 	//}}AFX_VIRTUAL
 
-// Implementation
+// implementation
 public:
 	virtual ~CPainterView();
 #ifdef _DEBUG
@@ -79,7 +79,7 @@ public:
 
 protected:
 
-// Generated message map functions
+// generated message map functions
 protected:
 	//{{AFX_MSG(CPainterView)
 	afx_msg void OnLButtonDown(UINT nFlags, CPoint point);
@@ -119,7 +119,7 @@ protected:
 	DECLARE_MESSAGE_MAP()
 };
 
-#ifndef _DEBUG  // debug version in PainterView.cpp
+#ifndef _DEBUG  // debug version is in painterview.cpp
 inline CPainterDoc* CPainterView::GetDocument()
    { return (CPainterDoc*)m_pDocument; }
 #endif
@@ -127,6 +127,6 @@ inline CPainterDoc* CPainterView::GetDocument()
 /////////////////////////////////////////////////////////////////////////////
 
 //{{AFX_INSERT_LOCATION}}
-// Microsoft Visual C++ will insert additional declarations immediately before the previous line.
+// microsoft visual c++ inserts declarations before this line
 
-#endif // !defined(AFX_PAINTERVIEW_H__F8B9924D_79CF_11D5_BB4A_20804AC10000__INCLUDED_)
+#endif // end include guard

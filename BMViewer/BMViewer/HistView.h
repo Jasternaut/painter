@@ -3,43 +3,43 @@
 
 #if _MSC_VER > 1000
 #pragma once
-#endif // _MSC_VER > 1000
-// HistView.h : header file
+#endif // end compiler version check
+// histview.h: header file
 //
 
 /////////////////////////////////////////////////////////////////////////////
-// CHistView window
+// chistview window
 
 class CHistView : public CStatic
 {
-// Construction
+// construction
 public:
 	CHistView();
 
-// Attributes
+// attributes
 public:
-	int			m_iRange;		//размер массива гистограммы
-	const DWORD	*m_pHist;		//указатель на данные гистограммы
-	COLORREF m_Color;		//цвет, которым рисовать гистограмму	 
+	int			m_iRange;		// number of histogram bins
+	const DWORD	*m_pHist;		// pointer to histogram data
+	COLORREF m_Color;		// histogram color
 
-// Operations
+// operations
 public:
-	// Устанавливает данные для отображения
+	// set the histogram data
 	void SetData(const DWORD *pHist,  int Range) {m_pHist=pHist; m_iRange=Range;};
-	// Устанавливает увет рисования гистограммы
+	// set the histogram color
 	void SetColor(const COLORREF &c) {m_Color=c;};
 	
 
-// Overrides
-	// ClassWizard generated virtual function overrides
+// overrides
+	// classwizard generated virtual function overrides
 	//{{AFX_VIRTUAL(CHistView)
 	//}}AFX_VIRTUAL
 
-// Implementation
+// implementation
 public:
 	virtual ~CHistView();
 
-	// Generated message map functions
+	// generated message map functions
 protected:
 	//{{AFX_MSG(CHistView)
 	afx_msg void OnPaint();
@@ -51,6 +51,6 @@ protected:
 /////////////////////////////////////////////////////////////////////////////
 
 //{{AFX_INSERT_LOCATION}}
-// Microsoft Visual C++ will insert additional declarations immediately before the previous line.
+// microsoft visual c++ inserts declarations before this line
 
-#endif // !defined(AFX_HISTVIEW_H__5A2898D2_60B8_477C_A40B_FB7B0B4A7C6C__INCLUDED_)
+#endif // end include guard

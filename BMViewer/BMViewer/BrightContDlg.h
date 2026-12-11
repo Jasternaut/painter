@@ -3,22 +3,22 @@
 
 #if _MSC_VER > 1000
 #pragma once
-#endif // _MSC_VER > 1000
-// BrightContDlg.h : header file
+#endif // end compiler version check
+// brightcontdlg.h: header file
 //
 
 /////////////////////////////////////////////////////////////////////////////
-// CBrightContDlg dialog
+// cbrightcontdlg dialog
 
 class CBrightContDlg : public CDialog
 {
-// Construction
+// construction
 public:
 	CBrightContDlg(CWnd* pParent = NULL);   // standard constructor
 
 	int m_iBrightnessOffset;
 	int m_iContrastOffset;
-// Dialog Data
+// dialog data
 	//{{AFX_DATA(CBrightContDlg)
 	enum { IDD = IDD_BRIGHT_CONT };
 	CSliderCtrl	m_ctrlContrast;
@@ -28,17 +28,17 @@ public:
 	//}}AFX_DATA
 
 
-// Overrides
-	// ClassWizard generated virtual function overrides
+// overrides
+	// classwizard generated virtual function overrides
 	//{{AFX_VIRTUAL(CBrightContDlg)
 	protected:
-	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
+	virtual void DoDataExchange(CDataExchange* pDX);    // dialog data exchange
 	//}}AFX_VIRTUAL
 
-// Implementation
+// implementation
 protected:
 
-	// Generated message map functions
+	// generated message map functions
 	//{{AFX_MSG(CBrightContDlg)
 	virtual BOOL OnInitDialog();
 	afx_msg void OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar);
@@ -48,6 +48,6 @@ protected:
 };
 
 //{{AFX_INSERT_LOCATION}}
-// Microsoft Visual C++ will insert additional declarations immediately before the previous line.
+// microsoft visual c++ inserts declarations before this line
 
-#endif // !defined(AFX_BRIGHTCONTDLG_H__310F8D78_02DE_4055_A8DD_609EFC475802__INCLUDED_)
+#endif // end include guard

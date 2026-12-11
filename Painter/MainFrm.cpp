@@ -1,4 +1,4 @@
-// MainFrm.cpp : implementation of the CMainFrame class
+// mainfrm.cpp: implementation of the cmainframe class
 //
 
 #include "stdafx.h"
@@ -14,14 +14,14 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 /////////////////////////////////////////////////////////////////////////////
-// CMainFrame
+// cmainframe
 
 IMPLEMENT_DYNCREATE(CMainFrame, CFrameWnd)
 
 BEGIN_MESSAGE_MAP(CMainFrame, CFrameWnd)
 	//{{AFX_MSG_MAP(CMainFrame)
-		// NOTE - the ClassWizard will add and remove mapping macros here.
-		//    DO NOT EDIT what you see in these blocks of generated code !
+		// classwizard adds and removes mapping macros here
+		// do not edit these generated code blocks
 	ON_WM_CREATE()
 	//}}AFX_MSG_MAP
 	ON_WM_NOTIFYFORMAT()
@@ -36,11 +36,11 @@ static UINT indicators[] =
 };
 
 /////////////////////////////////////////////////////////////////////////////
-// CMainFrame construction/destruction
+// cmainframe construction and destruction
 
 CMainFrame::CMainFrame()
 {
-	// TODO: add member initialization code here
+	// todo: add member initialization here
 	
 }
 
@@ -58,7 +58,7 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 		!m_wndToolBar.LoadToolBar(IDR_MAINFRAME))
 	{
 		TRACE0("Failed to create toolbar\n");
-		return -1;      // fail to create
+		return -1;      // failed to create the toolbar
 	}
 
 	if (!m_wndStatusBar.Create(this) ||
@@ -66,16 +66,15 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 		  sizeof(indicators)/sizeof(UINT)))
 	{
 		TRACE0("Failed to create status bar\n");
-		return -1;      // fail to create
+		return -1;      // failed to create the status bar
 	}
 
-	// TODO: Delete these three lines if you don't want the toolbar to
-	//  be dockable
+	// enable toolbar docking
 	m_wndToolBar.EnableDocking(CBRS_ALIGN_ANY);
 	EnableDocking(CBRS_ALIGN_ANY);
 	DockControlBar(&m_wndToolBar);
 
-	// панель изображений
+	// create the image pattern bar
 	if (!m_dlgBarImages.Create(this, IDD_IMAGES, WS_CHILD | CBRS_BOTTOM, 
       IDD_IMAGES))
 	{
@@ -92,14 +91,13 @@ BOOL CMainFrame::PreCreateWindow(CREATESTRUCT& cs)
 {
 	if( !CFrameWnd::PreCreateWindow(cs) )
 		return FALSE;
-	// TODO: Modify the Window class or styles here by modifying
-	//  the CREATESTRUCT cs
+	// todo: change the window class or styles in the createstruct
 
 	return TRUE;
 }
 
 /////////////////////////////////////////////////////////////////////////////
-// CMainFrame diagnostics
+// cmainframe diagnostics
 
 #ifdef _DEBUG
 void CMainFrame::AssertValid() const
@@ -112,19 +110,19 @@ void CMainFrame::Dump(CDumpContext& dc) const
 	CFrameWnd::Dump(dc);
 }
 
-#endif //_DEBUG
+#endif // end debug check
 
 
 #define N_PATTERNS 8
 void CMainFrame::FillPatternsList() 
 {
 	m_PatternsList.DeleteImageList();
-	// —оздаем список изображений
+	// create the pattern image list
 	m_PatternsList.Create( 32, 32, ILC_COLOR24, 0, 1 );
 
-	// «агружаем все изображени€ и добавл€ем в список изображение
+	// load each pattern image into the list
 	CBitmap bm;
-	int index=0; // индекс добавленной картинки 
+	int index=0; // last pattern index
 
 	bm.LoadBitmap(IDB_PATTERN0);
 	index=m_PatternsList.Add(&bm, RGB(0, 0, 0)); 	bm.DeleteObject( );
@@ -150,41 +148,17 @@ void CMainFrame::FillPatternsList()
 	bm.LoadBitmap(IDB_PATTERN7);
 	index=m_PatternsList.Add(&bm, RGB(0, 0, 0)); 	bm.DeleteObject( );
 
-/*
-		// «агрузка шаблонов заливки из файлов BMP на диске
-		
-		CString Path, PatternName; 
-		// ѕолучили название текущего директори€
-		GetCurrentDirectory( MAX_PATH, Path.GetBuffer(MAX_PATH));
-		// ј так можно узнать где располагаетс€ exe-файл программы, если хотим указать
-		// положение каталога с шаблонами относительно положени€  exe-файла
-		//GetModuleFileName(AfxGetInstanceHandle(), Path.GetBuffer(MAX_PATH), MAX_PATH);
-	  	Path.ReleaseBuffer();
-		for(int n=0; n<N_PATTERNS; n++)
-		{
-			// ‘ормируем путь и им€ шаблона
-			// предполагаетс€, что шаблоны лежат в каталоге \Patterns текущего директори€
-			PatternName.Format("\\Patterns\\Pattern%d.bmp", n);
-			PatternName=Path+PatternName;
-			HBITMAP hBMP=NULL;	
-			// «агружаем шаблон
-			hBMP=(HBITMAP)LoadImage(NULL, PatternName, IMAGE_BITMAP, 0, 0, LR_LOADFROMFILE|LR_DEFAULTCOLOR);
-			// ƒобавл€ем изображение шаблона в список шаблонов
-			index=m_PatternsList.Add(bm.FromHandle(hBMP) , RGB(0, 0, 0)); 	bm.DeleteObject( );
-		}*/
-	
-	
-	// ѕолучаем указатель на элемент управлени€ —писок диалоговой панели
+	// get the pattern list control
 	CListCtrl* pImageListCtrl = (CListCtrl*) m_dlgBarImages.GetDlgItem(IDC_IMAGE_LIST);
 	ASSERT(pImageListCtrl!=NULL);
 	pImageListCtrl->DeleteAllItems( );
-	// ƒобавл€ем в —писок названи€ шаблонов
+	// add an item for each pattern
 	CString Caption;
 	for(int i=0; i<=index; i++)
 	{	Caption.Format(_T("Pat %d"),i+1);
 		pImageListCtrl->InsertItem( i, Caption, i );
 	}
-	// —в€зываем список-элемент управлени€ диалога со списком изображений шаблонов
+	// assign the image list to the control
 	pImageListCtrl->SetImageList(&m_PatternsList, LVSIL_NORMAL);
 }
 
@@ -196,7 +170,7 @@ void CMainFrame::SetSelectedPattern()
 	int nItem=-1;
 	if (pos != NULL)
 		nItem = pImageListCtrl->GetNextSelectedItem(pos);
-	if (nItem<0) return; //ничего не выделено
+	if (nItem<0) return; // no pattern is selected
 	UINT Pattern_ID=0;
 	switch(nItem)
 	{
@@ -210,19 +184,19 @@ void CMainFrame::SetSelectedPattern()
 		case 7: Pattern_ID=IDB_PATTERN7; break;
 	}
 	
-	// ѕолучили указатель на документ
+	// get the document
 	CPainterDoc *pDoc=(CPainterDoc*)GetActiveDocument();
 	pDoc->SetPatternForSelected(Pattern_ID);
 	pDoc->UpdateAllViews(NULL);   
 }
 
 /////////////////////////////////////////////////////////////////////////////
-// CMainFrame message handlers
+// cmainframe message handlers
 
 
 BOOL CMainFrame::OnNotify(WPARAM wParam, LPARAM lParam, LRESULT* pResult) 
 {
 	if(wParam==IDC_IMAGE_LIST && ((NMHDR*)lParam)->code == NM_CLICK)
-		SetSelectedPattern(); // установить выбранный шаблон
+		SetSelectedPattern(); // update the selected pattern
 	return CFrameWnd::OnNotify(wParam, lParam, pResult);
 }

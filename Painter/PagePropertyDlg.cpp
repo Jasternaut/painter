@@ -1,4 +1,4 @@
-// PagePropertyDlg.cpp : implementation file
+// pagepropertydlg.cpp: implementation file
 //
 
 #include "stdafx.h"
@@ -12,7 +12,7 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 /////////////////////////////////////////////////////////////////////////////
-// CPagePropertyDlg dialog
+// cpagepropertydlg dialog
 
 
 CPagePropertyDlg::CPagePropertyDlg(CWnd* pParent /*=NULL*/)
@@ -45,17 +45,16 @@ BEGIN_MESSAGE_MAP(CPagePropertyDlg, CDialog)
 END_MESSAGE_MAP()
 
 /////////////////////////////////////////////////////////////////////////////
-// CPagePropertyDlg message handlers
+// cpagepropertydlg message handlers
 
 BOOL CPagePropertyDlg::OnInitDialog() 
 {
 	CDialog::OnInitDialog();
 	
-	// TODO: Add extra initialization here
-	//установим диапазон прокрутки Spin-элементов
+	// todo: initialize the spin controls
 	m_ctlSpinWidth.SetRange(0, 210);
 	m_ctlSpinHeight.SetRange(0, 297);
 	
-	return TRUE;  // return TRUE unless you set the focus to a control
-	              // EXCEPTION: OCX Property Pages should return FALSE
+	return TRUE;  // return true unless the dialog sets the focus
+	              // return false only for ocx property pages
 }

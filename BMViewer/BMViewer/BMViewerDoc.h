@@ -1,4 +1,4 @@
-// BMDoc.h : interface of the CBMDoc class
+// bmdoc.h: interface of the cbmdoc class
 //
 /////////////////////////////////////////////////////////////////////////////
 
@@ -7,7 +7,7 @@
 
 #if _MSC_VER > 1000
 #pragma once
-#endif // _MSC_VER > 1000
+#endif // end compiler version check
 
 #include <afxmt.h>
 #include "Raster.h"
@@ -22,20 +22,20 @@ protected: // create from serialization only
 	CBMDoc();
 	DECLARE_DYNCREATE(CBMDoc)
 
-// Attributes
+// attributes
 public:
-	// Флаги 
-	BOOL	m_bEditable;	// можем ли редактировать данные
-	BOOL	m_bEditHalf;	// редактировать половину изображения
-	CEvent	m_EventDoTransform; // событие - выполняется преобразование
-	// Статистика
+	// edit state
+	BOOL	m_bEditable;	// allow image editing
+	BOOL	m_bEditHalf;	// edit only half of the image
+	CEvent	m_EventDoTransform; // transform event
+	// progress
 	LONG	m_lExecutedPercent;
 
-	// Данные
-	CRaster m_BM[2];	// два буфера для изображений
-	CRaster *m_pCurBM;	// указатель на активный буфер 
+	// image buffers
+	CRaster m_BM[2];	// source and destination bitmaps
+	CRaster *m_pCurBM;	// current bitmap
 	
-	//Фильтры
+	// filters
 	CFilter	*m_pCurFilter;
 	CBrightCont m_BrightContFilter;
 	CHistogram	m_HistogramFilter;
@@ -47,37 +47,35 @@ public:
 	CSharp	m_SharpFilter;
 	CDeNoise	m_DenoiseFilter;
 
-// Operations
+// operations
 public:
 	CSize GetCurrentBMSize();
-	//Возвращает номер активного буфера
+	// get the current bitmap index
 	int	GetNCurrentBM(); 
-	//Возвращает указатель на текущую картинку
+	// get the current bitmap
 	CRaster* GetCurrentBMPtr(); 
-	//Возвращает указатель на буфер
+	// get the output bitmap
 	CRaster* GetBufferBMPtr();
-	//Поменять текущее изображение и буффер местами 
+	// swap the current and output bitmaps
 	void SwapBM();
-	//Нарисовать текущее изображение 
+	// refresh all views
 	void DrawCurrent();
-	// Создает буфер заданного размера
-	// (при вызове без аргументов размер равен текущей картинке)
-	// совместимый с текущей картинкой
+	// create an output bitmap with the requested size
 	BOOL CreateCompatibleBuffer(LONG width=0, LONG height=0);
-	//Запускает поток преобразования
+	// start the transform
 	void Transform();
 	
 protected:
-	//Функция потока преобразования
+	// transform thread entry point
 	static UINT ThreadProc(LPVOID pv);
-	//Цикл преобразования с использованием активного фильтра
+	// process the image until the transform completes or stops
 	void TransformLoop();
-	//Посылает сообщение всем окнам 
+	// send a message to every view
 	void InformAllViews(UINT msg, WPARAM wPar=0, LPARAM lPar=0);
 		
 public:
-// Overrides
-	// ClassWizard generated virtual function overrides
+// overrides
+	// classwizard generated virtual function overrides
 	//{{AFX_VIRTUAL(CBMDoc)
 	public:
 	virtual BOOL OnNewDocument();
@@ -86,7 +84,7 @@ public:
 	virtual BOOL OnSaveDocument(LPCTSTR lpszPathName);
 	//}}AFX_VIRTUAL
 
-// Implementation
+// implementation
 public:
 	virtual ~CBMDoc();
 #ifdef _DEBUG
@@ -95,7 +93,7 @@ public:
 #endif
 
 protected:
-// Generated message map functions
+// generated message map functions
 protected:
 	//{{AFX_MSG(CBMDoc)
 	afx_msg void OnEditHistogram();
@@ -127,6 +125,6 @@ protected:
 /////////////////////////////////////////////////////////////////////////////
 
 //{{AFX_INSERT_LOCATION}}
-// Microsoft Visual C++ will insert additional declarations immediately before the previous line.
+// microsoft visual c++ inserts declarations before this line
 
-#endif // !defined(AFX_BMDOC_H__0CC04D31_A879_4674_AAD5_292699AE7BA7__INCLUDED_)
+#endif // end include guard

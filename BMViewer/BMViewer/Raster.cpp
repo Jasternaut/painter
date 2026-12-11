@@ -1,5 +1,5 @@
-// Raster.cpp : implementation of the CRaster class
-// (C) Alexey Polyakov 2002
+// raster.cpp: implementation of the craster class
+// copyright alexey polyakov 2002
 ////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
@@ -300,42 +300,37 @@ BOOL CRaster::CreateScaled(CRaster* pScaled, LONG width, LONG height, int mode) 
 
 BOOL CRaster::LoadBMP(CString FileName)
 {
-	//�������
+	// clear existing bitmap data
 	Clear();
-	//��������� ����
+	// open the bitmap file
 	CFile File;
 	if(!File.Open(FileName, CFile::modeRead)) return FALSE; 
 	
 	////////////////////////////////////////////////////////
-	//��������� �����������
-	//��������� ��������� �����. ��� ���� ��� ������ � ���������
-	//������ ������
+	// read the bitmap file header
 	BITMAPFILEHEADER	FI;
 	File.Read(&FI, sizeof(BITMAPFILEHEADER));
 	
-	//��������� Windows Bitmap ����������� ?
+	// check the bitmap file signature
 	if(FI.bfType!=0x4D42)
 	{ File.Close(); return FALSE;}
 
-	//������� �������
+	// return to the start of the bitmap data
 	File.Seek(sizeof(BITMAPFILEHEADER), CFile::begin);
 	
-	//�������, ��� ��� �� ��������� ����� �� ������ ��������� ������
-	//���� BITMAPINFO
-	//�������� ������ ��� ���������
+	// read the bitmap information header and color table
 	m_pBMI=(LPBITMAPINFO)new BYTE[FI.bfOffBits-sizeof(BITMAPFILEHEADER)];
 	if(m_pBMI==NULL) { File.Close(); return FALSE;}
-	//������ BITMAPINFO 
+	// read the bitmap information
 	File.Read(m_pBMI, FI.bfOffBits-sizeof(BITMAPFILEHEADER));
 	
-	//����� �������� ������ � ��������� �������
+	// reject compressed bitmap data
 	if(m_pBMI->bmiHeader.biCompression!=0) 
 		{ File.Close(); return FALSE;}
 
-	//������� � ������ ������
+	// move to the pixel data
 	File.Seek(FI.bfOffBits, CFile::begin);
-	//�������� ������ ��� ������
-	//������ �������
+	// set the image size if it is missing
 	if(m_pBMI->bmiHeader.biSizeImage==0)
 		m_pBMI->bmiHeader.biSizeImage=BYTESPERLINE(	m_pBMI->bmiHeader.biWidth,
 														m_pBMI->bmiHeader.biBitCount)*
@@ -343,7 +338,7 @@ BOOL CRaster::LoadBMP(CString FileName)
 
 	m_pData= new BYTE[m_pBMI->bmiHeader.biSizeImage]; 
 	if(m_pData==NULL) { File.Close(); return FALSE;}
-	//������ ������ 
+	// read the pixel data
 	File.Read(m_pData, m_pBMI->bmiHeader.biSizeImage);
 
 	File.Close();
@@ -356,7 +351,7 @@ void CRaster::DrawBitmap(CDC *pDC,	LONG x/*=0*/, LONG y/*=0*/, LONG cx/*=0*/, LO
 									int str_mode/*=COLORONCOLOR*/, DWORD rop /*=SRCCOPY*/)
 {
 	if(m_pBMI==NULL || m_pData==NULL) return;
-	//������� �� ������ - �������� � ��������
+	// use the full image size when no size is given
 	if(cx==0) cx=GetBMWidth();
 	if(cy==0) cy=GetBMHeight();
 	
@@ -379,15 +374,15 @@ void CRaster::DrawBitmap(CDC *pDC,	LONG x/*=0*/, LONG y/*=0*/, LONG cx/*=0*/, LO
 	}
 	HDC  hdc=pDC->GetSafeHdc();
 	if(hdc==NULL) return;
-	// ��������� ������ ���������������
+	// set the bitmap scaling mode
 	int oldStretchMode=pDC->SetStretchBltMode(str_mode);
 	::StretchDIBits(hdc,
-		x, 	y,	cx,	cy,			// ������� ����������
-		x0, y0,	cx0, cy0,		// ������ � ������ ���������� �����������
-		m_pData,				// ������
-		m_pBMI,					// ���������
-		DIB_RGB_COLORS,			// �����
-		rop);					// ��� ���
+		x, 	y,	cx,	cy,			// destination rectangle
+		x0, y0,	cx0, cy0,		// source rectangle
+		m_pData,				// pixel data
+		m_pBMI,					// bitmap information
+		DIB_RGB_COLORS,			// color format
+		rop);					// raster operation
 	if(oldStretchMode!=0)
 		pDC->SetStretchBltMode(oldStretchMode);
 };
@@ -411,35 +406,34 @@ void CRaster::DrawBitmap(CDC *pDC,	LONG x, LONG y, double scale,
 
 BOOL CRaster::SaveBMP(CString FileName)
 {
-	//��������� ����
+	// open the output file
 	CFile File;
 	if(!File.Open(FileName, CFile::modeCreate|CFile::modeWrite)) return FALSE; 
 	
 	////////////////////////////////////////////////////////
-	//���������� �����������
-	//�������� ������ ��������� ������ ������ � �������� ������
+	// calculate the bitmap information size
 	DWORD SizeOfBMI= (DWORD)m_pBMI->bmiHeader.biSize + 
 	m_pBMI->bmiHeader.biClrUsed*sizeof(RGBQUAD);
 	
-	// ��������� �����
+	// prepare the bitmap file header
 	BITMAPFILEHEADER	FI;
-	// ������������� ���� ����� BMP: 0x42 = "B" 0x4d = "M"  
+	// set the bitmap file signature
     FI.bfType = 0x4d42;        
-    // ������ ����� ����� ������ � ����������� � �������
+    // set the total file size
     FI.bfSize = (DWORD) sizeof(BITMAPFILEHEADER) + SizeOfBMI + 
 				m_pBMI->bmiHeader.biSizeImage; 
     FI.bfReserved1 = 0; 
     FI.bfReserved2 = 0; 
-    // ��������� �������� �� ������ ��������� ������
+    // set the offset to the pixel data
     FI.bfOffBits = (DWORD) sizeof(BITMAPFILEHEADER) + SizeOfBMI; 
-	// ���������� ��������� ����� 
+	// write the file header
 	File.Write(&FI, sizeof(BITMAPFILEHEADER));
 	
 		
-	//���������� BITMAPINFO ������ � �������� ������
+	// write the bitmap information and color table
 	File.Write(m_pBMI, SizeOfBMI);
 	
-	//������ 
+	// write the pixel data
 	File.Write(m_pData, m_pBMI->bmiHeader.biSizeImage);
 	
 	File.Close();
@@ -452,26 +446,26 @@ BOOL CRaster::CreateCopy(CRaster *pOrg)
 	if(!pOrg) return FALSE;
 
 	LPBITMAPINFO pOrgBMI=pOrg->GetBMInfoPtr();
-	//�������� ������ ��������� ������ ������ � �������� ������
+	// calculate the bitmap information size
 	DWORD SizeOfBMI= (DWORD)pOrgBMI->bmiHeader.biSize + 
 	pOrgBMI->bmiHeader.biClrUsed*sizeof(RGBQUAD);
 
-	// ������� ������ ��� ��������� ������
+	// allocate memory for the bitmap information
 	m_pBMI=(LPBITMAPINFO)new BYTE[SizeOfBMI];
 	if(!m_pBMI) return FALSE;
-	// �������� ��������� ������
+	// copy the bitmap information
 	memcpy(m_pBMI, pOrg->GetBMInfoPtr(), SizeOfBMI);
 
-	// ������ ������� ������ ��� ������
+	// calculate the image size if it is missing
 	if(m_pBMI->bmiHeader.biSizeImage==0)
 		m_pBMI->bmiHeader.biSizeImage=BYTESPERLINE(	m_pBMI->bmiHeader.biWidth,
 														m_pBMI->bmiHeader.biBitCount)*
 														pOrg->GetBMHeight();	
-	// �������� ������ ��� ������
+	// allocate memory for the pixel data
 	m_pData= new BYTE[m_pBMI->bmiHeader.biSizeImage]; 
 	if(!m_pData) return FALSE;
 
-	// �������� ������
+	// copy the pixel data
 	memcpy(m_pData, pOrg->GetBMDataPtr(), m_pBMI->bmiHeader.biSizeImage);
 
 	return TRUE;
@@ -485,13 +479,13 @@ BOOL CRaster::CreateCompatible(LPBITMAPINFO pBMI,	LONG width/*=0*/,
 	if(width==0)	width=pBMI->bmiHeader.biWidth;
 	if(height==0)	height=pBMI->bmiHeader.biHeight;
 
-	// ��������� ����� ������������ ����� � ��� ���������
-	if( m_pBMI!=NULL &&							// ����������
-		m_pBMI->bmiHeader.biWidth==width &&		// ������ �� �������
-		m_pBMI->bmiHeader.biHeight==height &&	// � ������� ����� ���������
+	// reuse the bitmap information when it already matches
+	if( m_pBMI!=NULL &&							// bitmap information exists
+		m_pBMI->bmiHeader.biWidth==width &&		// width matches
+		m_pBMI->bmiHeader.biHeight==height &&	// height matches
 		m_pBMI->bmiHeader.biBitCount==pBMI->bmiHeader.biBitCount
 		)
-		return TRUE; // ����� � ��� ���������
+		return TRUE; // the bitmap already matches
 	LONG absHeight = height;
 	if(absHeight == (std::numeric_limits<LONG>::min)()) return FALSE;
 	if(absHeight < 0) absHeight = -absHeight;
@@ -506,26 +500,26 @@ BOOL CRaster::CreateCompatible(LPBITMAPINFO pBMI,	LONG width/*=0*/,
 	if(imageSize > (size_t)(std::numeric_limits<DWORD>::max)())
 		return FALSE;
 	////////////////////////////////////////////////////////
-	// ������� ����������� �����
+	// clear the current bitmap data
 	Clear();
-	//�������� ������ ��������� ������ ������ � �������� ������
+	// calculate the bitmap information size
 	DWORD SizeOfBMI= (DWORD) pBMI->bmiHeader.biSize + 
 					  pBMI->bmiHeader.biClrUsed*sizeof(RGBQUAD);
 
- 	// ������� ������ ��� ��������� ������
+	// allocate memory for the bitmap information
 	m_pBMI=(LPBITMAPINFO)new BYTE[SizeOfBMI];
 	if(!m_pBMI) return FALSE;
 	
-	// �������� ��������� ������
+	// copy the bitmap information
 	memcpy(m_pBMI, pBMI, SizeOfBMI);
 
-	// ������������� ������ 
+	// set the bitmap dimensions
 	m_pBMI->bmiHeader.biWidth=width;
 	m_pBMI->bmiHeader.biHeight=height;
 
 	// set the image size from the absolute height
 	m_pBMI->bmiHeader.biSizeImage=(DWORD)imageSize;
-	// �������� ������ ��� ������
+	// allocate memory for the pixel data
 	m_pData= new BYTE[imageSize]; 
 	if(!m_pData) return FALSE;
 
@@ -534,10 +528,10 @@ BOOL CRaster::CreateCompatible(LPBITMAPINFO pBMI,	LONG width/*=0*/,
 
 BOOL CRaster::GetHistogham(DWORD *pHist, int Range)
 {
-	// ����� �������� ������ � ������� RGB888
+	// this function supports 24-bit rgb images
 	if(m_pBMI->bmiHeader.biBitCount!=24) return FALSE;
 	
-	// ������� �������
+	// clear the histogram
 	for(int i=0; i<Range; i++)
 		pHist[i]=0;
 
@@ -547,11 +541,10 @@ BOOL CRaster::GetHistogham(DWORD *pHist, int Range)
 	for(int y=0, x=0; y<m_pBMI->bmiHeader.biHeight; y++)
 		for(x=0; x<m_pBMI->bmiHeader.biWidth; x++)
 	{
-		// ����� �������
+		// get the current pixel
 		pCurPix=m_pData+y*DataStrLength+x*3;
 	
-		// ������� �������������� ��� 0.3*Red+0.59*Green+0.11*Blue,
-		// �� ���������� ������ �������� � ����� BMP, � ������� BGR 
+		// calculate brightness from the blue, green, and red channels
 		Brightness=(BYTE)((	0.11*(*pCurPix) + 
 							0.59*(*(pCurPix+1))	+
 							0.3*(*(pCurPix+2)))*Range/256);

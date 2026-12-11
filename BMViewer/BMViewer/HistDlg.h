@@ -3,25 +3,25 @@
 
 #if _MSC_VER > 1000
 #pragma once
-#endif // _MSC_VER > 1000
-// HistDlg.h : header file
+#endif // end compiler version check
+// histdlg.h: header file
 //
 
 #include "HistView.h"
 /////////////////////////////////////////////////////////////////////////////
-// CHistDlg dialog
+// chistdlg dialog
 
 class CHistDlg : public CDialog
 {
-// Construction
+// construction
 public:
 	CHistDlg(CWnd* pParent = NULL);   // standard constructor
-// Data
-	int		m_iOffset_b;	//коррекция яркости снизу
-	int		m_iOffset_t;	//коррекция яркости сверху
-// Operations
+// thresholds
+	int		m_iOffset_b;	// lower threshold
+	int		m_iOffset_t;	// upper threshold
+// operations
 	void SetData(const DWORD *pHist, int Range) {m_ctrlHist.SetData(pHist, Range);};
-// Dialog Data
+// dialog data
 	//{{AFX_DATA(CHistDlg)
 	enum { IDD = IDD_HIST };
 	CHistView	m_ctrlHist;
@@ -32,17 +32,17 @@ public:
 	//}}AFX_DATA
 
 
-// Overrides
-	// ClassWizard generated virtual function overrides
+// overrides
+	// classwizard generated virtual function overrides
 	//{{AFX_VIRTUAL(CHistDlg)
 	protected:
-	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
+	virtual void DoDataExchange(CDataExchange* pDX);    // dialog data exchange
 	//}}AFX_VIRTUAL
 
-// Implementation
+// implementation
 protected:
 
-	// Generated message map functions
+	// generated message map functions
 	//{{AFX_MSG(CHistDlg)
 	virtual BOOL OnInitDialog();
 	afx_msg void OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar);
@@ -52,6 +52,6 @@ protected:
 };
 
 //{{AFX_INSERT_LOCATION}}
-// Microsoft Visual C++ will insert additional declarations immediately before the previous line.
+// microsoft visual c++ inserts declarations before this line
 
-#endif // !defined(AFX_HISTDLG_H__9AE8FB45_7BD7_48B0_B0F4_EFBDDB34E740__INCLUDED_)
+#endif // end include guard

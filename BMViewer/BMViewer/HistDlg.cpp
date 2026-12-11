@@ -1,4 +1,4 @@
-// HistDlg.cpp : implementation file
+// histdlg.cpp: implementation file
 //
 
 #include "stdafx.h"
@@ -12,7 +12,7 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 /////////////////////////////////////////////////////////////////////////////
-// CHistDlg dialog
+// chistdlg dialog
 
 
 CHistDlg::CHistDlg(CWnd* pParent /*=NULL*/)
@@ -48,32 +48,32 @@ BEGIN_MESSAGE_MAP(CHistDlg, CDialog)
 END_MESSAGE_MAP()
 
 /////////////////////////////////////////////////////////////////////////////
-// Operations
+// operations
 /////////////////////////////////////////////////////////////////////////////
-// CHistDlg message handlers
+// chistdlg message handlers
 
 
 BOOL CHistDlg::OnInitDialog() 
 {
 	CDialog::OnInitDialog();
-	// Ползунок нижней границы
+	// set the lower threshold range
 	m_ctrlOffset_b.SetRange(0, 127);
-	// Бегунок в крайнем левом положении
+	// start the lower threshold at zero
 	m_ctrlOffset_b.SetPos(0);
-	// Ползунок верхней границы
+	// set the upper threshold range
 	m_ctrlOffset_t.SetRange(128, 255);
-	// Бегунок в крайнем правом положении
+	// start the upper threshold at the maximum
 	m_ctrlOffset_t.SetPos(255);
-	// Текст
+	// initialize the displayed offsets
 	m_strOffset_b="0";
 	m_strOffset_t="0";
-	// Цвет гистограммы
+	// set the histogram color
 	m_ctrlHist.SetColor(RGB(0, 50, 50));
 
 	UpdateData(FALSE);
 	
-	return TRUE;  // return TRUE unless you set the focus to a control
-	              // EXCEPTION: OCX Property Pages should return FALSE
+	return TRUE;  // return true unless the dialog sets the focus
+	              // return false only for ocx property pages
 }
 
 void CHistDlg::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar) 

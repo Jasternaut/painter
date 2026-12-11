@@ -1,7 +1,5 @@
 
-// stdafx.h : include file for standard system include files,
-// or project specific include files that are used frequently,
-// but are changed infrequently
+// stdafx.h: common system and project includes
 
 #pragma once
 
@@ -10,32 +8,32 @@
 #endif
 
 #ifndef VC_EXTRALEAN
-#define VC_EXTRALEAN            // Exclude rarely-used stuff from Windows headers
+#define VC_EXTRALEAN            // exclude rarely used windows headers
 #endif
 
 #include "targetver.h"
 
-#define _ATL_CSTRING_EXPLICIT_CONSTRUCTORS      // some CString constructors will be explicit
+#define _ATL_CSTRING_EXPLICIT_CONSTRUCTORS      // make some string constructors explicit
 
-// turns off MFC's hiding of some common and often safely ignored warning messages
+// show common mfc warning messages
 #define _AFX_ALL_WARNINGS
 
-#include <afxwin.h>         // MFC core and standard components
-#include <afxext.h>         // MFC extensions
+#include <afxwin.h>         // mfc core and standard components
+#include <afxext.h>         // mfc extensions
 
 
-#include <afxdisp.h>        // MFC Automation classes
+#include <afxdisp.h>        // mfc automation classes
 
 
 
 #ifndef _AFX_NO_OLE_SUPPORT
-#include <afxdtctl.h>           // MFC support for Internet Explorer 4 Common Controls
+#include <afxdtctl.h>           // mfc support for internet explorer common controls
 #endif
 #ifndef _AFX_NO_AFXCMN_SUPPORT
-#include <afxcmn.h>             // MFC support for Windows Common Controls
-#endif // _AFX_NO_AFXCMN_SUPPORT
+#include <afxcmn.h>             // mfc support for windows common controls
+#endif // end common controls check
 
-#include <afxcontrolbars.h>     // MFC support for ribbons and control bars
+#include <afxcontrolbars.h>     // mfc support for ribbons and control bars
 
 
 

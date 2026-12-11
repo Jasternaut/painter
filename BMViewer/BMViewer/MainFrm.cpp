@@ -1,4 +1,4 @@
-// MainFrm.cpp : implementation of the CMainFrame class
+// mainfrm.cpp: implementation of the cmainframe class
 //
 
 #include "stdafx.h"
@@ -13,14 +13,14 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 /////////////////////////////////////////////////////////////////////////////
-// CMainFrame
+// cmainframe
 
 IMPLEMENT_DYNAMIC(CMainFrame, CMDIFrameWnd)
 
 BEGIN_MESSAGE_MAP(CMainFrame, CMDIFrameWnd)
 	//{{AFX_MSG_MAP(CMainFrame)
-		// NOTE - the ClassWizard will add and remove mapping macros here.
-		//    DO NOT EDIT what you see in these blocks of generated code !
+		// classwizard adds and removes mapping macros here
+		// do not edit these generated code blocks
 	ON_WM_CREATE()
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
@@ -34,11 +34,11 @@ static UINT indicators[] =
 };
 
 /////////////////////////////////////////////////////////////////////////////
-// CMainFrame construction/destruction
+// cmainframe construction and destruction
 
 CMainFrame::CMainFrame()
 {
-	// TODO: add member initialization code here
+	// todo: add member initialization here
 	
 }
 
@@ -56,7 +56,7 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 		!m_wndToolBar.LoadToolBar(IDR_MAINFRAME))
 	{
 		TRACE0("Failed to create toolbar\n");
-		return -1;      // fail to create
+		return -1;      // failed to create the toolbar
 	}
 
 	if (!m_wndStatusBar.Create(this) ||
@@ -64,11 +64,10 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 		  sizeof(indicators)/sizeof(UINT)))
 	{
 		TRACE0("Failed to create status bar\n");
-		return -1;      // fail to create
+		return -1;      // failed to create the status bar
 	}
 
-	// TODO: Delete these three lines if you don't want the toolbar to
-	//  be dockable
+	// enable toolbar docking
 	m_wndToolBar.EnableDocking(CBRS_ALIGN_ANY);
 	EnableDocking(CBRS_ALIGN_ANY);
 	DockControlBar(&m_wndToolBar);
@@ -80,14 +79,13 @@ BOOL CMainFrame::PreCreateWindow(CREATESTRUCT& cs)
 {
 	if( !CMDIFrameWnd::PreCreateWindow(cs) )
 		return FALSE;
-	// TODO: Modify the Window class or styles here by modifying
-	//  the CREATESTRUCT cs
+	// todo: change the window class or styles in the createstruct
 
 	return TRUE;
 }
 
 /////////////////////////////////////////////////////////////////////////////
-// CMainFrame diagnostics
+// cmainframe diagnostics
 
 #ifdef _DEBUG
 void CMainFrame::AssertValid() const
@@ -100,8 +98,8 @@ void CMainFrame::Dump(CDumpContext& dc) const
 	CMDIFrameWnd::Dump(dc);
 }
 
-#endif //_DEBUG
+#endif // end debug check
 
 /////////////////////////////////////////////////////////////////////////////
-// CMainFrame message handlers
+// cmainframe message handlers
 

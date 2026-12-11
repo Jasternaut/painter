@@ -1,4 +1,4 @@
-// BMViewer.cpp : Defines the class behaviors for the application.
+// bmviewer.cpp: application class behavior
 //
 
 #include "stdafx.h"
@@ -16,85 +16,80 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 /////////////////////////////////////////////////////////////////////////////
-// CBMApp
+// cbmapp
 
 BEGIN_MESSAGE_MAP(CBMApp, CWinApp)
 	//{{AFX_MSG_MAP(CBMApp)
 	ON_COMMAND(ID_APP_ABOUT, OnAppAbout)
 	ON_COMMAND(ID_FILE_NEW, OnFileNew)
 	//}}AFX_MSG_MAP
-	// Standard file based document commands
+	// standard file commands
 	ON_COMMAND(ID_FILE_NEW, CWinApp::OnFileNew)
 	ON_COMMAND(ID_FILE_OPEN, CWinApp::OnFileOpen)
-	// Standard print setup command
+	// print setup command
 	ON_COMMAND(ID_FILE_PRINT_SETUP, CWinApp::OnFilePrintSetup)
 END_MESSAGE_MAP()
 
 /////////////////////////////////////////////////////////////////////////////
-// CBMApp construction
+// cbmapp construction
 
 CBMApp::CBMApp()
 {
-	// TODO: add construction code here,
-	// Place all significant initialization in InitInstance
+	// todo: add construction code here
+	// place initialization in initinstance
 }
 
 /////////////////////////////////////////////////////////////////////////////
-// The one and only CBMApp object
+// the application object
 
 CBMApp theApp;
 
 /////////////////////////////////////////////////////////////////////////////
-// CBMApp initialization
+// cbmapp initialization
 
 BOOL CBMApp::InitInstance()
 {
 	AfxEnableControlContainer();
 
-	// Standard initialization
-	// If you are not using these features and wish to reduce the size
-	//  of your final executable, you should remove from the following
-	//  the specific initialization routines you do not need.
+	// standard initialization
+	// remove unused routines to reduce the executable size
 
 #ifdef _AFXDLL
-	Enable3dControls();			// Call this when using MFC in a shared DLL
+	Enable3dControls();			// enable 3d controls for shared mfc
 #else
-	Enable3dControlsStatic();	// Call this when linking to MFC statically
+	Enable3dControlsStatic();	// enable 3d controls for static mfc
 #endif
 
-	// Change the registry key under which our settings are stored.
-	// TODO: You should modify this string to be something appropriate
-	// such as the name of your company or organization.
+	// set the registry key for application settings
 	SetRegistryKey(_T("Local AppWizard-Generated Applications"));
 
-	LoadStdProfileSettings();  // Load standard INI file options (including MRU)
+	LoadStdProfileSettings();  // load standard ini settings, including recent files
 
-	// Register the application's document templates.  Document templates
-	//  serve as the connection between documents, frame windows and views.
+	// register the document template that connects documents, frames, and views
 
 	CMultiDocTemplate* pDocTemplate;
 	pDocTemplate = new CMultiDocTemplate(
 		IDR_BMVIEWTYPE,
 		RUNTIME_CLASS(CBMDoc),
-		RUNTIME_CLASS(CChildFrame), // custom MDI child frame
+		RUNTIME_CLASS(CChildFrame), // custom mdi child frame
 		RUNTIME_CLASS(CBMView));
 	AddDocTemplate(pDocTemplate);
 
-	// create main MDI Frame window
+	// create the main mdi frame window
 	CMainFrame* pMainFrame = new CMainFrame;
 	if (!pMainFrame->LoadFrame(IDR_MAINFRAME))
 		return FALSE;
 	m_pMainWnd = pMainFrame;
 
-	// Parse command line for standard shell commands, DDE, file open
+	// parse the command line for shell commands and file paths
 	CCommandLineInfo cmdInfo;
 	ParseCommandLine(cmdInfo);
 
-	// Dispatch commands specified on the command line
+	// run the requested command
 	if (!ProcessShellCommand(cmdInfo))
 		return FALSE;
 
-	// The main window has been initialized, so show and update it.
+	// show and update the main window
 	pMainFrame->ShowWindow(m_nCmdShow);
 	pMainFrame->UpdateWindow();
 
@@ -103,28 +98,28 @@ BOOL CBMApp::InitInstance()
 
 
 /////////////////////////////////////////////////////////////////////////////
-// CAboutDlg dialog used for App About
+// about dialog
 
 class CAboutDlg : public CDialog
 {
 public:
 	CAboutDlg();
 
-// Dialog Data
+// dialog data
 	//{{AFX_DATA(CAboutDlg)
 	enum { IDD = IDD_ABOUTBOX };
 	//}}AFX_DATA
 
-	// ClassWizard generated virtual function overrides
+	// classwizard generated virtual function overrides
 	//{{AFX_VIRTUAL(CAboutDlg)
 	protected:
-	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
+	virtual void DoDataExchange(CDataExchange* pDX);    // dialog data exchange
 	//}}AFX_VIRTUAL
 
-// Implementation
+// implementation
 protected:
 	//{{AFX_MSG(CAboutDlg)
-		// No message handlers
+		// no message handlers
 	//}}AFX_MSG
 	DECLARE_MESSAGE_MAP()
 };
@@ -144,11 +139,11 @@ void CAboutDlg::DoDataExchange(CDataExchange* pDX)
 
 BEGIN_MESSAGE_MAP(CAboutDlg, CDialog)
 	//{{AFX_MSG_MAP(CAboutDlg)
-		// No message handlers
+		// no message handlers
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
-// App command to run the dialog
+// show the about dialog
 void CBMApp::OnAppAbout()
 {
 	CAboutDlg aboutDlg;
@@ -156,12 +151,12 @@ void CBMApp::OnAppAbout()
 }
 
 /////////////////////////////////////////////////////////////////////////////
-// CBMApp message handlers
+// cbmapp message handlers
 
 
 
 void CBMApp::OnFileNew() 
 {
-	// TODO: Add your command handler code here
+	// todo: add command handling here
 	
 }

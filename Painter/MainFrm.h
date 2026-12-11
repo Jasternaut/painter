@@ -1,4 +1,4 @@
-// MainFrm.h : interface of the CMainFrame class
+// mainfrm.h: interface of the cmainframe class
 //
 /////////////////////////////////////////////////////////////////////////////
 
@@ -7,7 +7,7 @@
 
 #if _MSC_VER > 1000
 #pragma once
-#endif // _MSC_VER > 1000
+#endif // end compiler version check
 
 class CMainFrame : public CFrameWnd
 {
@@ -16,17 +16,17 @@ protected: // create from serialization only
 	CMainFrame();
 	DECLARE_DYNCREATE(CMainFrame)
 
-// Attributes
+// attributes
 public:
-	CDialogBar  m_dlgBarImages; // панель изображений
-	CImageList	m_PatternsList;	// список изображений шаблонов заливки
-// Operations
+	CDialogBar  m_dlgBarImages; // pattern toolbar
+	CImageList	m_PatternsList;	// pattern images
+// operations
 public:
-	void FillPatternsList();	// заполняет список шаблонов заливки
-	void SetSelectedPattern();	// устанавливает текущий шаблон для выделенной фигуры
+	void FillPatternsList();	// load the pattern images
+	void SetSelectedPattern();	// apply the selected pattern
 
-// Overrides
-	// ClassWizard generated virtual function overrides
+// overrides
+	// classwizard generated virtual function overrides
 	//{{AFX_VIRTUAL(CMainFrame)
 	public:
 	virtual BOOL PreCreateWindow(CREATESTRUCT& cs);
@@ -34,7 +34,7 @@ public:
 	virtual BOOL OnNotify(WPARAM wParam, LPARAM lParam, LRESULT* pResult);
 	//}}AFX_VIRTUAL
 
-// Implementation
+// implementation
 public:
 	virtual ~CMainFrame();
 #ifdef _DEBUG
@@ -42,16 +42,16 @@ public:
 	virtual void Dump(CDumpContext& dc) const;
 #endif
 
-protected:  // control bar embedded members
+protected:  // embedded control bars
 	CStatusBar  m_wndStatusBar;
 	CToolBar    m_wndToolBar;
 
-// Generated message map functions
+// generated message map functions
 protected:
 	//{{AFX_MSG(CMainFrame)
 	afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-		// NOTE - the ClassWizard will add and remove member functions here.
-		//    DO NOT EDIT what you see in these blocks of generated code!
+		// classwizard adds and removes member functions here
+		// do not edit these generated code blocks
 	//}}AFX_MSG
 	DECLARE_MESSAGE_MAP()
 
@@ -60,6 +60,6 @@ protected:
 /////////////////////////////////////////////////////////////////////////////
 
 //{{AFX_INSERT_LOCATION}}
-// Microsoft Visual C++ will insert additional declarations immediately before the previous line.
+// microsoft visual c++ inserts declarations before this line
 
-#endif // !defined(AFX_MAINFRM_H__F8B99249_79CF_11D5_BB4A_20804AC10000__INCLUDED_)
+#endif // end include guard

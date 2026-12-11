@@ -20,6 +20,18 @@ add_executable(Painter WIN32
     Painter/Shapes.cpp
     Painter/stdafx.cpp
     Painter/Painter.rc
+    Painter/Global.h
+    Painter/LabResources.h
+    Painter/MainFrm.h
+    Painter/PagePropertyDlg.h
+    Painter/Painter.h
+    Painter/PainterDoc.h
+    Painter/PainterView.h
+    Painter/resource.h
+    Painter/Savebmp.h
+    Painter/Shapes.h
+    Painter/stdafx.h
+    Painter/targetver.h
 )
 target_include_directories(Painter PRIVATE Painter)
 target_compile_definitions(Painter PRIVATE _AFXDLL UNICODE _UNICODE)
@@ -38,6 +50,20 @@ add_executable(BMViewer WIN32
     BMViewer/BMViewer/Raster.cpp
     BMViewer/BMViewer/stdafx.cpp
     BMViewer/BMViewer/BMViewer.rc
+    BMViewer/BMViewer/BMViewer.h
+    BMViewer/BMViewer/BMViewerDoc.h
+    BMViewer/BMViewer/BMViewerView.h
+    BMViewer/BMViewer/BrightContDlg.h
+    BMViewer/BMViewer/ChildFrm.h
+    BMViewer/BMViewer/DeNoiseDlg.h
+    BMViewer/BMViewer/Filter.h
+    BMViewer/BMViewer/HistDlg.h
+    BMViewer/BMViewer/HistView.h
+    BMViewer/BMViewer/MainFrm.h
+    BMViewer/BMViewer/Raster.h
+    BMViewer/BMViewer/Resource.h
+    BMViewer/BMViewer/stdafx.h
+    BMViewer/BMViewer/targetver.h
 )
 target_compile_definitions(BMViewer PRIVATE _AFXDLL UNICODE _UNICODE)
 

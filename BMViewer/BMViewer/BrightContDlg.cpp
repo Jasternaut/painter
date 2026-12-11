@@ -1,4 +1,4 @@
-// BrightContDlg.cpp : implementation file
+// brightcontdlg.cpp: implementation file
 //
 
 #include "stdafx.h"
@@ -12,7 +12,7 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 /////////////////////////////////////////////////////////////////////////////
-// CBrightContDlg dialog
+// cbrightcontdlg dialog
 
 
 CBrightContDlg::CBrightContDlg(CWnd* pParent /*=NULL*/)
@@ -46,13 +46,13 @@ BEGIN_MESSAGE_MAP(CBrightContDlg, CDialog)
 END_MESSAGE_MAP()
 
 /////////////////////////////////////////////////////////////////////////////
-// CBrightContDlg message handlers
+// cbrightcontdlg message handlers
 #define MAX_CORRECTION_OFFSET 100
 BOOL CBrightContDlg::OnInitDialog() 
 {
 	CDialog::OnInitDialog();
 	
-	// Инициализация ползунков яркости и контрастности
+	// set the slider ranges and center positions
 	m_ctrlBrightness.SetRange(0, MAX_CORRECTION_OFFSET*2);
 	m_ctrlBrightness.SetPos(MAX_CORRECTION_OFFSET);
 	m_ctrlBrightness.SetTic(0);
@@ -69,8 +69,8 @@ BOOL CBrightContDlg::OnInitDialog()
 	m_strContrast="0";
 	UpdateData(FALSE);
 	
-	return TRUE;  // return TRUE unless you set the focus to a control
-	              // EXCEPTION: OCX Property Pages should return FALSE
+	return TRUE;  // return true unless the dialog sets the focus
+	              // return false only for ocx property pages
 }
 
 void CBrightContDlg::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar) 
@@ -84,7 +84,7 @@ void CBrightContDlg::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
 
 void CBrightContDlg::OnOK() 
 {
-	// Преобразуем диапазон единиц коррекции к половине диапазона яркости
+	// scale the slider values to the filter range
 	m_iBrightnessOffset=(m_ctrlBrightness.GetPos()-MAX_CORRECTION_OFFSET)*
 						127/MAX_CORRECTION_OFFSET;
 	m_iContrastOffset=(m_ctrlContrast.GetPos()-MAX_CORRECTION_OFFSET)*

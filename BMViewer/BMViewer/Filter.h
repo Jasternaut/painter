@@ -1,44 +1,43 @@
-// Filter.h : interface of CFilter and derived classes
-// (C) Alexey Polyakov 2002
+// filter.h: interface of cfilter and its derived classes
+// copyright alexey polyakov 2002
 /////////////////////////////////////////////////////////////////////////////
 #ifndef _FILTER_INCLUDED
 #define _FILTER_INCLUDED
 
 class CRaster;
-// Базовый виртуальный класс
+// base class for image filters
 class CFilter
 {
 protected:
 	CRaster *m_pSourceBM;
 	CRaster *m_pDestBM;
 public:
-	// Устанавливает исходное и приемное изображения
+	// set the source and destination bitmaps
 	void SetBuffers( CRaster *pSource, CRaster *pDest=NULL)
 		{	m_pSourceBM=pSource;	m_pDestBM=pDest;};
-	// Виртуальный метод преобразования пиксела 
-	// будет переопределен в производных классах
+	// transform one pixel
 	virtual BOOL TransformPix(LONG x, LONG y){ return FALSE;};
 };
 
-// Базовый класс для точечных фильтров
+// per-pixel filter that uses lookup tables
 class CDotFilter: public CFilter
 {
 protected:
-	 // Таблицы преобразования для компонент цвета
+	 // lookup table for each color channel
 	BYTE BGRTransTable[3][256];
 public:
-	// Метод преобразования пиксела 
+	// transform one pixel
 	BOOL TransformPix(LONG x, LONG y);
 };
 
-// Гистограмма
+// histogram range adjustment
 class CHistogram: public  CDotFilter
 {
 public:
 	BOOL Init(int offset_b, int offset_t);
 };
 
-// Яркость-контраст
+// brightness and contrast adjustment
 class CBrightCont: public  CDotFilter
 {
 public:
@@ -46,30 +45,29 @@ public:
 };
 
 
-// Инверсия цветов
+// color inversion
 class CInvertColors: public  CDotFilter
 {
 public:
 	CInvertColors();
 };
 
-// Рельеф 
+// emboss effect
 class CEmboss: public  CDotFilter
 {
 public:
 	BOOL TransformPix(LONG x, LONG y);
 };
 
-// Пространственные (матричные) фильтры
-// Базовый класс
+// base class for matrix filters
 class CMatrixFilter: public CFilter
 {
 protected:
-	int m_rangX; // размер матрицы по X и Y
+	int m_rangX; // matrix width
 	int m_rangY;
-	const int *m_pMatrix; // указатель на матрицу
+	const int *m_pMatrix; // pointer to matrix coefficients
 public:
-	// Метод преобразования пиксела 
+	// transform one pixel
 	BOOL TransformPix(LONG x, LONG y);
 };
 

@@ -1,4 +1,4 @@
-// DeNoiseDlg.cpp : implementation file
+// denoisedlg.cpp: implementation file
 //
 
 #include "stdafx.h"
@@ -12,7 +12,7 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 /////////////////////////////////////////////////////////////////////////////
-// CDeNoiseDlg dialog
+// cdenoisedlg dialog
 
 
 CDeNoiseDlg::CDeNoiseDlg(CWnd* pParent /*=NULL*/)
@@ -43,14 +43,14 @@ BEGIN_MESSAGE_MAP(CDeNoiseDlg, CDialog)
 END_MESSAGE_MAP()
 
 /////////////////////////////////////////////////////////////////////////////
-// CDeNoiseDlg message handlers
+// cdenoisedlg message handlers
 
 #define Max_K 10
 #define K_Gradation 100
 void CDeNoiseDlg::OnChangePosSpinK(NMHDR* pNMHDR, LRESULT* pResult) 
 {
 	NM_UPDOWN* pNMUpDown = (NM_UPDOWN*)pNMHDR;
-	// TODO: Add your control notification handler code here
+	// update the noise level from the spin control
 	m_dK=(double)pNMUpDown->iPos*Max_K/K_Gradation;
 	UpdateData(FALSE);
 	*pResult = 0;
@@ -62,8 +62,8 @@ BOOL CDeNoiseDlg::OnInitDialog()
 	m_ctrlSpinK.SetRange(0, K_Gradation);
 	m_ctrlSpinK.SetPos(m_dK*K_Gradation/Max_K);
 
-	return TRUE;  // return TRUE unless you set the focus to a control
-	              // EXCEPTION: OCX Property Pages should return FALSE
+	return TRUE;  // return true unless the dialog sets the focus
+	              // return false only for ocx property pages
 }
 
 void CDeNoiseDlg::OnOK() 

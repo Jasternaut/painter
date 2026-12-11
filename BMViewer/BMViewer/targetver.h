@@ -1,8 +1,7 @@
 #pragma once
 
-// Including SDKDDKVer.h defines the highest available Windows platform.
+// including sdkddkver.h defines the highest available windows platform
 
-// If you wish to build your application for a previous Windows platform, include WinSDKVer.h and
-// set the _WIN32_WINNT macro to the platform you wish to support before including SDKDDKVer.h.
+// to target an older windows version, include winsdkver.h and set _win32_winnt before sdkddkver.h
 
 #include <SDKDDKVer.h>

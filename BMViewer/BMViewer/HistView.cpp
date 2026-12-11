@@ -1,4 +1,4 @@
-// HistView.cpp : implementation file
+// histview.cpp: implementation file
 //
 
 #include "stdafx.h"
@@ -12,7 +12,7 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 /////////////////////////////////////////////////////////////////////////////
-// CHistView
+// chistview
 
 CHistView::CHistView()
 {
@@ -33,28 +33,27 @@ BEGIN_MESSAGE_MAP(CHistView, CStatic)
 END_MESSAGE_MAP()
 
 /////////////////////////////////////////////////////////////////////////////
-// CHistView message handlers
+// chistview message handlers
 
 void CHistView::OnPaint() 
 {
 	CPaintDC dc(this); // device context for painting
 	
-	// TODO: Add your message handler code here
+	// draw the histogram
 
 	if(m_pHist==NULL || m_iRange==0 ) return;
 	
 	
-	// Ќайдем среднее значение
+	// sum the histogram values
 	DWORD MaxBright=0, SumBright=0;
 	for(int i=0; i<m_iRange; i++)
 		SumBright+=m_pHist[i];
 	
-	// ѕусть максимальное (показываемое на рисунке) значение
-	// будет в три раза больше среднего
+	// scale the maximum bar height to the control height
 	MaxBright=3*SumBright/m_iRange;
 	if(MaxBright==0) return;
 	
-	// ѕеро дл€ рисовани€ гистограммы
+	// prepare the pen and brush for drawing
 	CPen HistPen(PS_SOLID, 2, m_Color);
 	CPen *pOldPen=dc.SelectObject(&HistPen);
 	CGdiObject *pOldBrush=dc.SelectStockObject(NULL_BRUSH);
@@ -83,5 +82,5 @@ void CHistView::OnPaint()
 	if(pOldBrush)
 		dc.SelectObject(pOldBrush);
 	
-	// Do not call CStatic::OnPaint() for painting messages
+	// do not call the base paint handler
 }

@@ -1,7 +1,7 @@
 
-// stdafx.cpp : source file that includes just the standard includes
-// BMViewer.pch will be the pre-compiled header
-// stdafx.obj will contain the pre-compiled type information
+// stdafx.cpp: source file for the precompiled header
+// bmviewer.pch is the precompiled header
+// stdafx.obj contains the precompiled type information
 
 #include "stdafx.h"
 

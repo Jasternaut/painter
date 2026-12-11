@@ -1,4 +1,4 @@
-// Painter.cpp : Defines the class behaviors for the application.
+// painter.cpp: defines the application class behavior
 //
 
 #include "stdafx.h"
@@ -15,78 +15,73 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 /////////////////////////////////////////////////////////////////////////////
-// CPainterApp
+// cpainterapp
 
 BEGIN_MESSAGE_MAP(CPainterApp, CWinApp)
 	//{{AFX_MSG_MAP(CPainterApp)
 	ON_COMMAND(ID_APP_ABOUT, OnAppAbout)
 	//}}AFX_MSG_MAP
-	// Standard file based document commands
+	// standard file commands
 	ON_COMMAND(ID_FILE_NEW, CWinApp::OnFileNew)
 	ON_COMMAND(ID_FILE_OPEN, CWinApp::OnFileOpen)
-	// Standard print setup command
+	// print setup command
 	ON_COMMAND(ID_FILE_PRINT_SETUP, CWinApp::OnFilePrintSetup)
 END_MESSAGE_MAP()
 
 /////////////////////////////////////////////////////////////////////////////
-// CPainterApp construction
+// cpainterapp construction
 
 CPainterApp::CPainterApp()
 {
-	// TODO: add construction code here,
-	// Place all significant initialization in InitInstance
+	// todo: add construction code here
+	// place initialization in initinstance
 }
 
 /////////////////////////////////////////////////////////////////////////////
-// The one and only CPainterApp object
+// the application object
 
 CPainterApp theApp;
 
 /////////////////////////////////////////////////////////////////////////////
-// CPainterApp initialization
+// cpainterapp initialization
 
 BOOL CPainterApp::InitInstance()
 {
 	AfxEnableControlContainer();
 
-	// Standard initialization
-	// If you are not using these features and wish to reduce the size
-	//  of your final executable, you should remove from the following
-	//  the specific initialization routines you do not need.
+	// standard initialization
+	// remove unused initialization routines to reduce the executable size
 
 #ifdef _AFXDLL
-	Enable3dControls();			// Call this when using MFC in a shared DLL
+	Enable3dControls();			// enable 3d controls for shared mfc
 #else
-	Enable3dControlsStatic();	// Call this when linking to MFC statically
+	Enable3dControlsStatic();	// enable 3d controls for static mfc
 #endif
 
-	// Change the registry key under which our settings are stored.
-	// TODO: You should modify this string to be something appropriate
-	// such as the name of your company or organization.
+	// set the registry key used to store application settings
 	SetRegistryKey(_T("Local AppWizard-Generated Applications"));
 
-	LoadStdProfileSettings();  // Load standard INI file options (including MRU)
+	LoadStdProfileSettings();  // load standard ini settings, including recent files
 
-	// Register the application's document templates.  Document templates
-	//  serve as the connection between documents, frame windows and views.
+	// register the document template that connects documents, frames, and views
 
 	CSingleDocTemplate* pDocTemplate;
 	pDocTemplate = new CSingleDocTemplate(
 		IDR_MAINFRAME,
 		RUNTIME_CLASS(CPainterDoc),
-		RUNTIME_CLASS(CMainFrame),       // main SDI frame window
+		RUNTIME_CLASS(CMainFrame),       // main sdi frame window
 		RUNTIME_CLASS(CPainterView));
 	AddDocTemplate(pDocTemplate);
 
-	// Parse command line for standard shell commands, DDE, file open
+	// parse the command line for shell commands and file paths
 	CCommandLineInfo cmdInfo;
 	ParseCommandLine(cmdInfo);
 
-	// Dispatch commands specified on the command line
+	// run the requested command
 	if (!ProcessShellCommand(cmdInfo))
 		return FALSE;
 
-	// The one and only window has been initialized, so show and update it.
+	// show and update the main window
 	m_pMainWnd->ShowWindow(SW_SHOW);
 	m_pMainWnd->UpdateWindow();
 
@@ -95,28 +90,28 @@ BOOL CPainterApp::InitInstance()
 
 
 /////////////////////////////////////////////////////////////////////////////
-// CAboutDlg dialog used for App About
+// about dialog
 
 class CAboutDlg : public CDialog
 {
 public:
 	CAboutDlg();
 
-// Dialog Data
+// dialog data
 	//{{AFX_DATA(CAboutDlg)
 	enum { IDD = IDD_ABOUTBOX };
 	//}}AFX_DATA
 
-	// ClassWizard generated virtual function overrides
+	// classwizard generated virtual function overrides
 	//{{AFX_VIRTUAL(CAboutDlg)
 	protected:
-	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
+	virtual void DoDataExchange(CDataExchange* pDX);    // dialog data exchange
 	//}}AFX_VIRTUAL
 
-// Implementation
+// implementation
 protected:
 	//{{AFX_MSG(CAboutDlg)
-		// No message handlers
+		// no message handlers
 	//}}AFX_MSG
 	DECLARE_MESSAGE_MAP()
 public:
@@ -138,12 +133,12 @@ void CAboutDlg::DoDataExchange(CDataExchange* pDX)
 
 BEGIN_MESSAGE_MAP(CAboutDlg, CDialog)
 	//{{AFX_MSG_MAP(CAboutDlg)
-		// No message handlers
+		// no message handlers
 	//}}AFX_MSG_MAP
 	ON_WM_MOUSEMOVE()
 END_MESSAGE_MAP()
 
-// App command to run the dialog
+// show the about dialog
 void CPainterApp::OnAppAbout()
 {
 	CAboutDlg aboutDlg;
@@ -151,29 +146,29 @@ void CPainterApp::OnAppAbout()
 }
 
 /////////////////////////////////////////////////////////////////////////////
-// CPainterApp message handlers
+// cpainterapp message handlers
 
 
 
 
 void CAboutDlg::OnMouseMove(UINT nFlags, CPoint point)
 {
-	// TODO: добавьте свой код обработчика сообщений или вызов стандартного
+	// todo: update the dialog icon when the pointer moves
 	HICON hIcon;	
 	CRect IconRect;
-	// Координаты иконки в единицах диалогового окна
+	// set the icon bounds
 	IconRect.left=11; IconRect.top=17;
 	IconRect.right=IconRect.left+20; IconRect.bottom=IconRect.top+20;
-	// Преобразовать координаты иконки в экранные координаты
+	// convert the bounds to dialog units
 	MapDialogRect(&IconRect);
-	// Если попали в иконку
+	// check whether the pointer is over the icon
 	if(IconRect.PtInRect(point))
-		hIcon=AfxGetApp()->LoadIcon(IDR_MAINFRAME1); // загрузить измененную копию
-	else hIcon=AfxGetApp()->LoadIcon(IDR_MAINFRAME); // загрузить оригинал
-	// Получим указатель элемент интерфейса, показывающий иконку
+		hIcon=AfxGetApp()->LoadIcon(IDR_MAINFRAME1); // load the highlighted icon
+	else hIcon=AfxGetApp()->LoadIcon(IDR_MAINFRAME); // load the default icon
+	// get the icon control
 	CWnd* pIcinWnd = GetDlgItem(IDC_STATIC_ICON);
 	ASSERT(pIcinWnd!=NULL);
-	// Установим иконку
+	// update the icon
 	((CStatic*)pIcinWnd)->SetIcon(hIcon);
 
 	CDialog::OnMouseMove(nFlags, point);

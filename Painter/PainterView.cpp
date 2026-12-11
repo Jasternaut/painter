@@ -1,4 +1,4 @@
-// PainterView.cpp : implementation of the CPainterView class
+// painterview.cpp: implementation of the cpainterview class
 //
 
 #include "stdafx.h"
@@ -19,7 +19,7 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 /////////////////////////////////////////////////////////////////////////////
-// CPainterView
+// cpainterview
 
 IMPLEMENT_DYNCREATE(CPainterView, CScrollView)
 
@@ -57,18 +57,18 @@ BEGIN_MESSAGE_MAP(CPainterView, CScrollView)
 	ON_COMMAND(ID_EDIT_DELETE, OnEditDelete)
 	ON_COMMAND(ID_EDIT_ADDSHAPE_SURFACE, OnEditAddshapeSurface)
 	//}}AFX_MSG_MAP
-	// Standard printing commands
+	// standard printing commands
 	ON_COMMAND(ID_FILE_PRINT, CView::OnFilePrint)
 	ON_COMMAND(ID_FILE_PRINT_DIRECT, CView::OnFilePrint)
 	ON_COMMAND(ID_FILE_PRINT_PREVIEW, CView::OnFilePrintPreview)
 END_MESSAGE_MAP()
 
 /////////////////////////////////////////////////////////////////////////////
-// CPainterView construction/destruction
+// cpainterview construction and destruction
 
 CPainterView::CPainterView()
 {
-	// TODO: add construction code here
+	// todo: initialize the view here
 	m_CurOper=OP_NOOPER;
 	m_nMyFlags=0;
 
@@ -84,55 +84,54 @@ CPainterView::~CPainterView()
 
 BOOL CPainterView::PreCreateWindow(CREATESTRUCT& cs)
 {
-	// TODO: Modify the Window class or styles here by modifying
-	//  the CREATESTRUCT cs
+	// todo: change the window class or styles in the createstruct
 
 	return CView::PreCreateWindow(cs);
 }
 
 /////////////////////////////////////////////////////////////////////////////
-// CPainterView drawing
+// cpainterview drawing
 
 void CPainterView::OnDraw(CDC* pDC)
 {
 	CPainterDoc* pDoc = GetDocument();
 	ASSERT_VALID(pDoc);
-	// TODO: add draw code for native data here
+	// todo: add drawing for native data here
 	
-	// ������� ��� ������, ���������� � ������
+	// draw each shape in the document
 	POSITION pos=NULL;
 	CBasePoint* pShape=NULL;
-	// ���� � ������ ���� �������
+	// start at the first shape
 	if(pDoc->m_ShapesList.GetCount()>0)
-		// ������� ������� ������� �������
+		// get the first shape position
 		pos=pDoc->m_ShapesList.GetHeadPosition(); 
 	while(pos!=NULL)
 	{
-		// ������� ��������� �� ������ ������
+		// get the next shape
 		pShape=pDoc->m_ShapesList.GetNext(pos);
-		// �������� ������
+		// draw the shape
 		if(pShape!=NULL) pShape->Show(pDC);
 	}
-	// �������� �������� ������
+	// mark the selected shape
 	if(m_CurOper==OP_SELECT)	MarkSelectedShape(pDC);
 }
 
 void CPainterView::DrawMoveLine(CPoint first_point, CPoint second_point)
 {
-	// ������� ������ � ��������� ����������
+	// get the client device context
 	CClientDC dc(this);
-	// ���������� �������� ���������� 
+	// prepare the device context
 	OnPrepareDC(&dc); 	
-	// ��������� ����� ��������� ��������� ������
+	// set the drawing mode for the temporary line
 	int OldMode=dc.SetROP2(R2_NOT);
-	// ������ ������ ����� ����� �������
-   	dc.MoveTo(first_point);	dc.LineTo(second_point);
-	// ��������������� ������� ����� ���������
+	// draw the temporary line
+    	dc.MoveTo(first_point);	dc.LineTo(second_point);
+	// restore the previous drawing mode
 	dc.SetROP2(OldMode);
 }
 
 /////////////////////////////////////////////////////////////////////////////
-// CPainterView printing
+// cpainterview printing
 
 BOOL CPainterView::OnPreparePrinting(CPrintInfo* pInfo)
 {
@@ -141,16 +140,16 @@ BOOL CPainterView::OnPreparePrinting(CPrintInfo* pInfo)
 
 void CPainterView::OnBeginPrinting(CDC* /*pDC*/, CPrintInfo* /*pInfo*/)
 {
-	// TODO: add extra initialization before printing
+	// todo: add print setup here
 }
 
 void CPainterView::OnEndPrinting(CDC* /*pDC*/, CPrintInfo* /*pInfo*/)
 {
-	// TODO: add cleanup after printing
+	// todo: add print cleanup here
 }
 
 /////////////////////////////////////////////////////////////////////////////
-// CPainterView diagnostics
+// cpainterview diagnostics
 
 #ifdef _DEBUG
 void CPainterView::AssertValid() const
@@ -168,36 +167,36 @@ CPainterDoc* CPainterView::GetDocument() // non-debug version is inline
 	ASSERT(m_pDocument->IsKindOf(RUNTIME_CLASS(CPainterDoc)));
 	return (CPainterDoc*)m_pDocument;
 }
-#endif //_DEBUG
+#endif // end debug check
 
 /////////////////////////////////////////////////////////////////////////////
-// CPainterView message handlers
+// cpainterview message handlers
 
 void CPainterView::OnLButtonDown(UINT nFlags, CPoint point) 
 {
-	// �������� ��������� �� ������-��������
+	// get the document
 	CPainterDoc *pDoc=GetDocument();
 	CPoint	LogPoint=point;
 	
-	// ������� �������� ����������, �� ������� ������
+	// get the device context
 	CDC *pDC=GetDC();
-	// ���������� �������� ���������� 
+	// prepare the device context
 	OnPrepareDC(pDC); 
 	
-	// ��������� ���������� ���������� ����� � ����������
+	// convert the point to logical coordinates
 	pDC->DPtoLP(&LogPoint);
-	// ��������� �������� ����������
+	// release the device context
 	ReleaseDC(pDC);
 	
-	// ���������� �����
+	// store the current point
 	m_CurMovePoint=m_FirstPoint=LogPoint;
 	switch(m_CurOper)
 	{
 		case OP_LINE:
 		case OP_SPLINE:
-			// ��������� � ������ ������ ���� �������
+			// add the point to the current shape
 			((CPolygon*)pDoc->m_ShapesList.GetTail())->m_PointsArray.Add(LogPoint);
-			// ���������, ��� ���� ���� ������������
+			// redraw the view
 			Invalidate();
 		break;
 		case OP_BITMAP:
@@ -211,26 +210,25 @@ void CPainterView::OnLButtonDown(UINT nFlags, CPoint point)
 		break;
 	}
 	
-	// ���� ����������� ������������ �����������
-	// ���� ���������� ��� ���� ����������
+	// let the base class handle the mouse event
 	
 	CScrollView::OnLButtonDown(nFlags, point);
 }
 
 void CPainterView::OnLButtonUp(UINT nFlags, CPoint point) 
 {
-	// �������� ��������� �� ������-��������
+	// get the document
 	CPainterDoc *pDoc=GetDocument();
 	CPoint	LogPoint=point;
 	
-	// ������� �������� ����������, �� ������� ������
+	// get the device context
 	CDC *pDC=GetDC();
-	// ���������� �������� ���������� ����� �������� ������
+	// prepare the device context for drawing
 	OnPrepareDC(pDC); 
 	
-	// ��������� ���������� ���������� ����� � ����������
+	// convert the point to logical coordinates
 	pDC->DPtoLP(&LogPoint);
-	// ��������� �������� ����������
+	// release the device context
 	ReleaseDC(pDC);
 	switch(m_CurOper)
 	{
@@ -242,35 +240,34 @@ void CPainterView::OnLButtonUp(UINT nFlags, CPoint point)
 	case OP_ELLIPSE:
 	case OP_STAR:
 		AddShape(m_CurOper, m_FirstPoint, LogPoint);
-		// ���������, ��� ���� ���� ������������
+		// redraw the view
 		Invalidate();
 	break;
 	case OP_SELECT:
 		pDoc->SelectShape(LogPoint);
-		// ���������, ��� ���� ���� ������������
+		// redraw the view
 		Invalidate();
 	break;
 	}
 
-	// ���� ����������� ������������ �����������
-	// ���� ���������� ��� ���� ����������
+	// let the base class handle the mouse event
 	CScrollView::OnLButtonUp(nFlags, point);
 }
 
 void CPainterView::OnMouseMove(UINT nFlags, CPoint point) 
 {
-	// �������� ��������� �� ������-��������
+	// get the document
 	CPainterDoc *pDoc=GetDocument();
 	CPoint	LogPoint=point;
 	
-	// ������� �������� ����������, �� ������� ������
+	// get the device context
 	CDC *pDC=GetDC();
-	// ���������� �������� ���������� ����� �������� ������
+	// prepare the device context for drawing
 	OnPrepareDC(pDC); 
 	
-	// ��������� ���������� ���������� ����� � ����������
+	// convert the point to logical coordinates
 	pDC->DPtoLP(&LogPoint);
-	// ��������� �������� ����������
+	// release the device context
 	ReleaseDC(pDC);
 	
 	switch(m_CurOper)
@@ -297,32 +294,6 @@ void CPainterView::OnMouseMove(UINT nFlags, CPoint point)
 		default:
 			::SetClassLong(GetSafeHwnd(), GCL_HCURSOR, (LONG)m_hcurDefault);
 	}
-	/* ��� ������������� ��������� ����� ������� ����� ������������ ��� �����������
-	//
-	// ��������� ����� �������
-	// ��� ���� ����� ������������� ������� �������,
-	// ��������� "������" ������ �� ���������
-	::SetClassLong(GetSafeHwnd(), GCL_HCURSOR, NULL);
-	// ��������� ������, ��������������� ����������� �������� 
-	switch(m_CurOper)
-	{
-	case OP_CIRCLE:
-		SetCursor(m_hcurCircle);
-		break;
-	case OP_SQUARE:
-		SetCursor(m_hcurSquare);
-		break;
-	case OP_LINE:
-	case OP_SPLINE:
-		SetCursor(m_hcurPolygon);
-		break;
-	case OP_SURFACE:
-		SetCursor(m_hcurSurface);
-		break;
-	default:
-		::SetClassLong(GetSafeHwnd(), GCL_HCURSOR, (LONG)m_hcurDefault);
-	}
-	*/
 	CScrollView::OnMouseMove(nFlags, point);
 }
 void CPainterView::OnLButtonDblClk(UINT nFlags, CPoint point) 
@@ -339,44 +310,39 @@ void CPainterView::OnLButtonDblClk(UINT nFlags, CPoint point)
 
 void CPainterView::OnUpdate(CView* pSender, LPARAM lHint, CObject* pHint) 
 {
-	// TODO: Add your specialized code here and/or call the base class
-	// �������� ��������� �� ������-��������
+	// todo: update the scroll sizes for the document
 	CPainterDoc *pDoc=GetDocument();
 	CSize sizeTotal;
-	// ������
 	sizeTotal.cx = pDoc->m_wSheet_Width;
-	// ������
 	sizeTotal.cy = pDoc->m_wSheet_Height;
-	// ��������� ����� � ������ �����
 	SetScrollSizes(pDoc->m_wMap_Mode, sizeTotal);
-	// �������� ����� ��������� ������
 	CScrollView::OnUpdate(pSender, lHint, pHint); 
 }
 
 void CPainterView::OnPrepareDC(CDC* pDC, CPrintInfo* pInfo) 
 {
-	// ����� ������ �������� ������
+	// prepare the scroll view device context
 	CScrollView::OnPrepareDC(pDC, pInfo);
-	// ������� ��������� �� ��������
+	// get the document
 	CPainterDoc *pDoc=GetDocument();
-	// �������� ����� � ����� ������ ���� �����
+	// place the sheet origin below the view origin
 	CPoint OriginPoint(0, -pDoc->m_wSheet_Height);
-	// ��������� ����� � ���������� ����������� ����������
+	// convert the origin to device coordinates
 	pDC->LPtoDP(&OriginPoint); 
-	// ��������� ��� ����� � �������� ������ ��������� ����������� ����������
+	// set the viewport origin
 	pDC->SetViewportOrg(OriginPoint);
-	// ��������� ������� ��������� ��� ���������
+	// clip drawing to the sheet bounds
 	pDC->IntersectClipRect( 0,0, pDoc->m_wSheet_Width, pDoc->m_wSheet_Height);
 
 }
 
 BOOL CPainterView::OnEraseBkgnd(CDC* pDC) 
 {
-	// ������� ����� �������� ������   
+	// erase the view background
     BOOL Res=CScrollView::OnEraseBkgnd(pDC);
-	// ������� ����� ������ �����
+	// create a brush for the area outside the sheet
 	CBrush br( GetSysColor( COLOR_GRAYTEXT ) ); 
-	// ��������� ������� �������������� ������� ����
+	// fill the area outside the sheet
     FillOutsideRect( pDC, &br );
 	return Res;
 }
@@ -386,7 +352,7 @@ void CPainterView::AddShape(int shape, CPoint first_point, CPoint second_point)
 {
 	CPainterDoc *pDoc=GetDocument();
 	CBasePoint *pShape=NULL;
-	// ������� �������
+	// calculate the shape size
 	int size=0;
 	size=(int) floor( sqrt((double)(second_point.x-first_point.x)*(second_point.x-first_point.x)+
 				(second_point.y-first_point.y)*(second_point.y-first_point.y)) +0.5);
@@ -396,29 +362,29 @@ void CPainterView::AddShape(int shape, CPoint first_point, CPoint second_point)
 	case OP_LINE:
 	break;
 	case OP_POINT:
-		// ������� ������ - �����
+		// create a point
 		pShape=new CBasePoint(second_point.x, second_point.y, 100);
-		// ������-����� �������
+		// set a light gray fill
 		pShape->SetBrush(RGB(200,200,200));
 	break;
 	case OP_CIRCLE:
-		// ������� ������ - ����
+		// create a circle
 		pShape=new CBasePoint(first_point.x, first_point.y, size);
-		// ������ ����� ������� 2 ��
+		// set a wide black outline
 		pShape->SetPen(RGB(0,0,0), 200, PS_GEOMETRIC);
-		// �����-����� �������
+		// set a gray fill
 		pShape->SetBrush(RGB(100,100,100));
 	break;
 	case OP_SQUARE:
-		// ������� ������ - �������
+		// create a square
 		pShape=new CSquare(first_point.x, first_point.y, size*2);
-		// ������� ����� ������� 1 ��
+		// set a red outline
 		pShape->SetPen(RGB(200,0,0), 100, PS_GEOMETRIC);
-		// �����-����� ������������ ���������
+		// set a gray crosshatch fill
 		pShape->SetBrush(RGB(100,100,100),0,HS_DIAGCROSS);
 	break;
 	case OP_SURFACE:
-		// ������� ������ - �����������
+		// create a surface
 		pShape=AddSurface(first_point, size);
 	break;
 	case OP_ROUNDRECT:
@@ -461,13 +427,13 @@ void CPainterView::AddShape(int shape, CPoint first_point, CPoint second_point)
 		}
 	break;
 	}
-	if(pShape!=NULL) // ������� ������
+	if(pShape!=NULL) // add the shape to the document
 	{
-		// ��������� � ����� ������
+		// add the shape to the list
 		pDoc->m_ShapesList.AddTail(pShape);
-		// ��������� ������ ���������� ��������
+		// select the new shape
 		pDoc->m_pSelShape=pShape;
-		// ���������, ��� �������� �������
+		// mark the document as modified
 		pDoc->SetModifiedFlag();
 	}
 }
@@ -635,15 +601,15 @@ void CPainterView::OnEditTransformMovRight()
 void CPainterView::OnEditAddshapePolyline() 
 {
 	CBasePoint *pShape=new CPolygon;
-	// ������ ����� ������� 0.5 ��
+	// set a thin black outline
 	pShape->SetPen(RGB(0,0,0), 50, PS_GEOMETRIC);
 	
 	CPainterDoc *pDoc=GetDocument();
-	// ��������� � ����� ������
+	// add the shape to the list
 	pDoc->m_ShapesList.AddTail(pShape);
-	// ��������� ������ ���������� ��������
+	// select the new shape
 	pDoc->m_pSelShape=pShape;
-	// ���������, ��� �������� �������
+	// mark the document as modified
 	pDoc->SetModifiedFlag();
 
 	m_CurOper=OP_LINE;
@@ -653,22 +619,20 @@ void CPainterView::OnEditAddshapePolyline()
 void CPainterView::OnEditAddshapePolygon() 
 {
 	CBasePoint *pShape=new CPolygon;
-	// �����-������� �������
+	// set a green fill
 	pShape->SetBrush(RGB(0,100,0));
-	// ������ ����� ������� 0.5 ��
+	// set a thin black outline
 	pShape->SetPen(RGB(0,0,0), 50, PS_GEOMETRIC);
 
-	// ��� ��� pShape ��������� �� CBasePoint,
-	// � ����� SetPolygon() ������� ������ � ������ CPolygon,
-	// ��������� �������������� ���� ���������
+	// cast to cpolygon to set the polygon flag
 	((CPolygon*)pShape)->SetPolygon(TRUE);
 
 	CPainterDoc *pDoc=GetDocument();
-	// ��������� � ����� ������
+	// add the shape to the list
 	pDoc->m_ShapesList.AddTail(pShape);
-	// ��������� ������ ���������� ��������
+	// select the new shape
 	pDoc->m_pSelShape=pShape;
-	// ���������, ��� �������� �������
+	// mark the document as modified
 	pDoc->SetModifiedFlag();
 	
 	m_CurOper=OP_LINE;
@@ -688,17 +652,16 @@ CBasePoint* CPainterView::AddSurface(CPoint first_point, int size)
 	C3DShape *pShape=NULL;
 	pShape=new C3DShape();
 	
-	// ������������ ����������� � �������� �������
-	// dx, dy - ��� �����
+	// calculate the grid spacing
 	double	dx=(double)size*2/_GRID_DENSITY,
 			dy=(double)size*2/_GRID_DENSITY;
-	// ������ ����� ����������� ������������ ��� ���������� ��������
+	// store the surface points
 	POINT3D point3d[_GRID_DENSITY*_GRID_DENSITY];
 	
 
-	// ������� 3D ������ - �����������, ��� ����� 3D ���������
+	// create a 3d polygon for each grid row
 	C3DPolygon *p3DPolygon=NULL;
-	// ��������� "����������" ����� ��� Y 
+	// create polygons along the y axis
 	for(int i=0, j=0; i<_GRID_DENSITY; i++)
 	{
 		p3DPolygon=new C3DPolygon();
@@ -713,28 +676,28 @@ CBasePoint* CPainterView::AddSurface(CPoint first_point, int size)
 		pShape->AddPolygon(p3DPolygon);
 	}
 	double minz=point3d[0].z, maxz=point3d[0].z;
-	// ��������� "����������" ����� ��� X 
+	// create polygons along the x axis
 	for(int j=0; j<_GRID_DENSITY; j++)
 	{
 		p3DPolygon=new C3DPolygon();
 		for(int i=0; i<_GRID_DENSITY; i++)
 		{
 			p3DPolygon->AddPoint(point3d[j*_GRID_DENSITY+i]);
-			// ���������� ������� ��������� Z 
+			// update the minimum and maximum z values
 			if(point3d[j*_GRID_DENSITY+i].z<minz) minz=point3d[j*_GRID_DENSITY+i].z; 
 			if(point3d[j*_GRID_DENSITY+i].z>maxz) maxz=point3d[j*_GRID_DENSITY+i].z; 
 		}
 		pShape->AddPolygon(p3DPolygon);
 	}
 
-	// ������ ����� ������
+	// calculate the contour levels
 	double l_step=(maxz-minz)/_LEVELS_DENSITY;
-	int color_step=200/_LEVELS_DENSITY; //��������� �����
+	int color_step=200/_LEVELS_DENSITY; // color step
 	for(int i=0; i<_LEVELS_DENSITY; i++)
 		AddRsection(pShape, point3d, _GRID_DENSITY, _GRID_DENSITY,
 					minz + l_step/2 + l_step*i, RGB(0,0, 55+color_step*i));
 			
-	// ���������� �������� �� �����
+	// project the surface onto the view
 	pShape->MakeProjection();
 	return pShape;
 };
@@ -752,7 +715,7 @@ void CPainterView::MarkSelectedShape(CDC *pDC)
 	if(pDoc->m_pSelShape==NULL) return;
 
 	pDoc->m_pSelShape->GetRegion(Rgn);
-	// ������� �������� �������������, ����������� ������
+	// get the bounds of the selected shape
 	CRect Rect;
 	int res=Rgn.GetRgnBox(&Rect);
 	if(res!= ERROR && res!=NULLREGION)
@@ -769,15 +732,15 @@ void CPainterView::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
 		
 	switch(nChar)
 	{
-		case 16: m_nMyFlags=m_nMyFlags|SHIFT_HOLD; break; // Shift
-		case 17: m_nMyFlags=m_nMyFlags|CTRL_HOLD; break; // Ctrl
+		case 16: m_nMyFlags=m_nMyFlags|SHIFT_HOLD; break; // shift
+		case 17: m_nMyFlags=m_nMyFlags|CTRL_HOLD; break; // ctrl
 	}	
 		
 	if(modified)
 	{
-		// ���������, ��� �������� �������
+		// mark the document as modified
 		pDoc->SetModifiedFlag();
-		// ���������, ��� ���� ���� ������������
+		// redraw the view
 		Invalidate();
 	}
 	CScrollView::OnKeyDown(nChar, nRepCnt, nFlags);
@@ -785,11 +748,11 @@ void CPainterView::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
 
 void CPainterView::OnKeyUp(UINT nChar, UINT nRepCnt, UINT nFlags) 
 {
-	// TODO: Add your message handler code here and/or call default
+	// todo: add a key handler or call the base class
 	switch(nChar)
 	{
-		case 16: m_nMyFlags=m_nMyFlags^SHIFT_HOLD;	break; // Shift
-		case 17: m_nMyFlags=m_nMyFlags^CTRL_HOLD;	break; // Ctrl
+		case 16: m_nMyFlags=m_nMyFlags^SHIFT_HOLD;	break; // shift
+		case 17: m_nMyFlags=m_nMyFlags^CTRL_HOLD;	break; // ctrl
 	}	
 	CScrollView::OnKeyUp(nChar, nRepCnt, nFlags);
 }
@@ -800,9 +763,9 @@ void CPainterView::OnEditChangeorderTop()
 	CPainterDoc *pDoc=GetDocument();
 	if(pDoc->ChangeOrder(TOP))
 	{
-		// ���������, ��� �������� �������
+		// mark the document as modified
 		pDoc->SetModifiedFlag();
-		// ���������, ��� ���� ���� ������������
+		// redraw the view
 		Invalidate();
 	}
 }
@@ -812,9 +775,9 @@ void CPainterView::OnEditChangeorderStepup()
 	CPainterDoc *pDoc=GetDocument();
 	if(pDoc->ChangeOrder(STEPUP))
 	{
-		// ���������, ��� �������� �������
+		// mark the document as modified
 		pDoc->SetModifiedFlag();
-		// ���������, ��� ���� ���� ������������
+		// redraw the view
 		Invalidate();
 	}
 }
@@ -824,9 +787,9 @@ void CPainterView::OnEditChangeorderStepdown()
 	CPainterDoc *pDoc=GetDocument();
 	if(pDoc->ChangeOrder(STEPDOWN))
 	{
-		// ���������, ��� �������� �������
+		// mark the document as modified
 		pDoc->SetModifiedFlag();
-		// ���������, ��� ���� ���� ������������
+		// redraw the view
 		Invalidate();
 	}
 }
@@ -836,73 +799,61 @@ void CPainterView::OnEditChangeorderBottom()
 	CPainterDoc *pDoc=GetDocument();
 	if(pDoc->ChangeOrder(BOTTOM))
 	{
-		// ���������, ��� �������� �������
+		// mark the document as modified
 		pDoc->SetModifiedFlag();
-		// ���������, ��� ���� ���� ������������
+		// redraw the view
 		Invalidate();
 	}
 }
 
 void CPainterView::OnEditDelete() 
 {
-	// TODO: Add your command handler code here
+	// todo: add command handling here
 	CPainterDoc *pDoc=GetDocument();
 	if(pDoc->DeleteSelected())
 	{
-		// ���������, ��� �������� �������
+		// mark the document as modified
 		pDoc->SetModifiedFlag();
-		// ���������, ��� ���� ���� ������������
+		// redraw the view
 		Invalidate();
 	}
 }
-/*
-int CPainterView::OnCreate(LPCREATESTRUCT lpCreateStruct) 
-{
-	if (CScrollView::OnCreate(lpCreateStruct) == -1)
-		return -1;
-	
-	m_hcurDefault=(HCURSOR)::GetClassLong(GetSafeHwnd(), GCL_HCURSOR);
-	return 0;
-}
-*/
 void CPainterView::SaveBMP(CString &FileName)
 {
-	// ������� �������� ����������, �� ������� ������
+	// get the device context
 	CDC *pwDC=GetDC();
-	// ���������� �������� ���������� 
+	// prepare the device context
 	OnPrepareDC(pwDC); 
 
-	// �������� ������� ������� ���������
+	// store the current scroll position
 	CPoint ScrollPos=GetScrollPosition();
-	// ��������� ������� ��������� � ������, ����� ������������ ��� ��������
+	// scroll to the top-left corner before drawing
 	ScrollToPosition(CPoint(0,0));
 
 	
-	// �������� ���������� ��� ������, � ������� ����� ����������� �����
+	// create a memory device context for the bitmap
 	CDC MemDC; 
-	// �������� �������� ���������� ����������� � �������
+	// create a device context compatible with the window
 	MemDC.CreateCompatibleDC(pwDC);
-	// ���������� ��������.
-	// ���� ����� ��������� ����� �����������, � ������� �� ��������.
+	// prepare the memory device context
 	OnPrepareDC(&MemDC); 
 	
-	// ������ ���������� � ���������� ������� �������
-	// �������� ��������� �� ������-��������
+	// get the document and sheet size
 	CPainterDoc *pDoc=GetDocument();
-	CSize	SizeTotal,	// ��� ���������� ������
-			SizeBMP;	// ��� ���������� ������	
-	SizeTotal.cx = pDoc->m_wSheet_Width; // ������
-	SizeTotal.cy = pDoc->m_wSheet_Height; // ������
+	CSize	SizeTotal,
+			SizeBMP;
+	SizeTotal.cx = pDoc->m_wSheet_Width;
+	SizeTotal.cy = pDoc->m_wSheet_Height;
 	SizeBMP=SizeTotal;
-	MemDC.LPtoDP(&SizeBMP); // ������� ����������� ������� � ����������
+	MemDC.LPtoDP(&SizeBMP);
 
-	// �������� ��������� "���������", �� ������� ����� ��������
+	// create a bitmap for the sheet
 	CBitmap BMP;
 	BMP.CreateCompatibleBitmap(pwDC, SizeBMP.cx, SizeBMP.cy);
-	// ��������� ��������� � �������� ������
+	// select the bitmap into the memory device context
 	MemDC.SelectObject(&BMP);
  
-	// ����� ���
+	// fill the bitmap with white
 	CBrush brush;
 	CBrush *pBrushOld;
 	if(brush.CreateSolidBrush(RGB(255,255,255)))
@@ -912,26 +863,26 @@ void CPainterView::SaveBMP(CString &FileName)
 		MemDC.SelectObject(pBrushOld);
 	}
 
-	// ����� ������� � �������� ������
+	// draw all shapes into the bitmap
 	OnDraw(&MemDC);
  
-	// ������ ������� ���������� ��������� �������� � ����
+	// save the bitmap to a file
 	SaveBitmapToBMPFile(FileName, BMP, MemDC);
 	
-	// �������� ������ ������ �� �����
+	// release the window device context
 	ReleaseDC(pwDC);
-	// ������ ������� ���������
+	// restore the scroll position
 	ScrollToPosition(ScrollPos);
 }
 
 void CPainterView::OnSaveBmp() 
 {
 	CPainterDoc *pDoc=GetDocument();
-	// �� �������� �������� ��������� ��� �����
+	// use the document title as the file name
 	CString FileName=pDoc->GetTitle();
 	if(FileName.ReverseFind('.')>-1)
 		FileName=FileName.Left(FileName.ReverseFind('.'));
-	// ������ ������
+	// set the file type filter
 	CString Filter=_T("BMP File (*.bmp)|*.bmp|All Files (*.*)|*.*||");
 	CString DefExt=_T("BMP");
 	CFileDialog SaveDlg(FALSE, (LPCTSTR)DefExt, (LPCTSTR)FileName,

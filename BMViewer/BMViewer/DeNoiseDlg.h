@@ -3,20 +3,20 @@
 
 #if _MSC_VER > 1000
 #pragma once
-#endif // _MSC_VER > 1000
-// DeNoiseDlg.h : header file
+#endif // end compiler version check
+// denoisedlg.h: header file
 //
 
 /////////////////////////////////////////////////////////////////////////////
-// CDeNoiseDlg dialog
+// cdenoisedlg dialog
 
 class CDeNoiseDlg : public CDialog
 {
-// Construction
+// construction
 public:
 	CDeNoiseDlg(CWnd* pParent = NULL);   // standard constructor
 
-// Dialog Data
+// dialog data
 	//{{AFX_DATA(CDeNoiseDlg)
 	enum { IDD = IDD_DENOISE };
 	CSpinButtonCtrl	m_ctrlSpinK;
@@ -25,17 +25,17 @@ public:
 	//}}AFX_DATA
 
 
-// Overrides
-	// ClassWizard generated virtual function overrides
+// overrides
+	// classwizard generated virtual function overrides
 	//{{AFX_VIRTUAL(CDeNoiseDlg)
 	protected:
-	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
+	virtual void DoDataExchange(CDataExchange* pDX);    // dialog data exchange
 	//}}AFX_VIRTUAL
 
-// Implementation
+// implementation
 protected:
 
-	// Generated message map functions
+	// generated message map functions
 	//{{AFX_MSG(CDeNoiseDlg)
 	afx_msg void OnChangePosSpinK(NMHDR* pNMHDR, LRESULT* pResult);
 	virtual BOOL OnInitDialog();
@@ -45,6 +45,6 @@ protected:
 };
 
 //{{AFX_INSERT_LOCATION}}
-// Microsoft Visual C++ will insert additional declarations immediately before the previous line.
+// microsoft visual c++ inserts declarations before this line
 
-#endif // !defined(AFX_DENOISEDLG_H__58BC603D_E427_4FF4_BD2C_5FBEDCD9A847__INCLUDED_)
+#endif // end include guard

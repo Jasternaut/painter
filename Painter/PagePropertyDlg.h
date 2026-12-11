@@ -3,20 +3,20 @@
 
 #if _MSC_VER > 1000
 #pragma once
-#endif // _MSC_VER > 1000
-// PagePropertyDlg.h : header file
+#endif // end compiler version check
+// pagepropertydlg.h: header file
 //
 
 /////////////////////////////////////////////////////////////////////////////
-// CPagePropertyDlg dialog
+// cpagepropertydlg dialog
 
 class CPagePropertyDlg : public CDialog
 {
-// Construction
+// construction
 public:
 	CPagePropertyDlg(CWnd* pParent = NULL);   // standard constructor
 
-// Dialog Data
+// dialog data
 	//{{AFX_DATA(CPagePropertyDlg)
 	enum { IDD = IDD_PAGE_PROPERTY };
 	CSpinButtonCtrl	m_ctlSpinWidth;
@@ -26,17 +26,17 @@ public:
 	//}}AFX_DATA
 
 
-// Overrides
-	// ClassWizard generated virtual function overrides
+// overrides
+	// classwizard generated virtual function overrides
 	//{{AFX_VIRTUAL(CPagePropertyDlg)
 	protected:
 	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
 	//}}AFX_VIRTUAL
 
-// Implementation
+// implementation
 protected:
 
-	// Generated message map functions
+ // generated message map functions
 	//{{AFX_MSG(CPagePropertyDlg)
 	virtual BOOL OnInitDialog();
 	//}}AFX_MSG
@@ -44,6 +44,6 @@ protected:
 };
 
 //{{AFX_INSERT_LOCATION}}
-// Microsoft Visual C++ will insert additional declarations immediately before the previous line.
+// microsoft visual c++ inserts declarations before this line
 
-#endif // !defined(AFX_PAGEPROPERTYDLG_H__A81FE4D2_5222_4150_A8F9_A91020C55D95__INCLUDED_)
+#endif // end include guard

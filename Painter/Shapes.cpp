@@ -1,6 +1,6 @@
-// ���� Shapes.cpp
+// shapes.cpp
 ////////////////////////////////////////
-//���������� �������
+// shape implementations
 #include "stdafx.h"
 #include "shapes.h"
 #include "global.h"
@@ -9,7 +9,7 @@
 #include <math.h>
 
 ////////////////////////////////////////
-// ���������� ������� ������ CBasePoint
+// base point implementation
 CBasePoint::CBasePoint(): CPoint(0, 0)
 {
 	m_wSize=1;
@@ -17,9 +17,9 @@ CBasePoint::CBasePoint(): CPoint(0, 0)
 	m_iPenStyle=PS_SOLID;
 	m_iPenWidth=1;
 	m_rgbPenColor=RGB(0,0,0);
-	m_iBrushStyle=-1; // �� ���������� ���������
+	m_iBrushStyle=-1; // no hatch style
 	m_rgbBrushColor=RGB(0,0,0);
-	m_dwPattern_ID=0; // ��� ������� �������
+	m_dwPattern_ID=0; // no pattern
 };
 
 CBasePoint::CBasePoint(int x, int y, WORD s):CPoint(x, y)
@@ -29,17 +29,17 @@ CBasePoint::CBasePoint(int x, int y, WORD s):CPoint(x, y)
 	m_iPenStyle=PS_SOLID;
 	m_iPenWidth=1;
 	m_rgbPenColor=RGB(0,0,0);
-	m_iBrushStyle=-1; // �� ���������� ���������
+	m_iBrushStyle=-1; // no hatch style
 	m_rgbBrushColor=RGB(0,0,0);
-	m_dwPattern_ID=0; // ��� ������� �������
+	m_dwPattern_ID=0; // no pattern
 };
 
 IMPLEMENT_SERIAL(CBasePoint, CObject , VERSIONABLE_SCHEMA|1)
 void CBasePoint::Serialize(CArchive &ar)
 {
-	if(ar.IsStoring()) // ����������
+	if(ar.IsStoring()) // saving
 	{
-		// ��������� ��������� �������
+		// save the shape properties
 		ar<<x;
 		ar<<y;
 		ar<<m_wSize;
@@ -50,13 +50,11 @@ void CBasePoint::Serialize(CArchive &ar)
 		ar<<m_rgbBrushColor;
 		ar<<m_dwPattern_ID;
 	}
-	else	// ������
+	else	// loading
 	{
-		// �������� ������ �������
+		// read the schema version
 		int Version=ar.GetObjectSchema();
-		// � ����������� �� ������
-		// ����� ��������� ��������� �������� ��������
-		// ��������� ��������� �������
+		// load the shape properties
 		ar>>x;
 		ar>>y;
 		ar>>m_wSize;
@@ -76,9 +74,9 @@ BOOL CBasePoint::SetPen(COLORREF color, int width /*=1*/, int style/*=PS_SOLID*/
 	m_iPenStyle=style;
 	m_iPenWidth=width;
 	m_rgbPenColor=color;
-	if(HPEN(m_Pen)!=NULL)	// ���� ���� ��� ����������
-		if(!m_Pen.DeleteObject()) return FALSE; // ������� ������ ����
-	// ������� ����� ���� � ���������� ���������
+	if(HPEN(m_Pen)!=NULL)	// delete the old pen if present
+		if(!m_Pen.DeleteObject()) return FALSE; // delete the pen object
+	// create a pen with the selected style
 	return m_Pen.CreatePen( m_iPenStyle, m_iPenWidth, m_rgbPenColor);
 };
 BOOL CBasePoint::SetBrush(COLORREF color, DWORD pattern /*=0*/, int style/*=-1*/)
@@ -87,8 +85,8 @@ BOOL CBasePoint::SetBrush(COLORREF color, DWORD pattern /*=0*/, int style/*=-1*/
 	m_dwPattern_ID=pattern;
 	m_rgbBrushColor=color;
 	int res=1;
-	if(HBRUSH(m_Brush)!=NULL)	// ���� ����� ��� ����������
-		if(!m_Brush.DeleteObject()) return FALSE; // ������� ������ �����
+	if(HBRUSH(m_Brush)!=NULL)	// delete the old brush if present
+		if(!m_Brush.DeleteObject()) return FALSE; // delete the brush object
 	if(m_dwPattern_ID == LAB_CUSTOM_PATTERN_ID)
 	{
 		static const WORD patternBits[8] = {
@@ -99,15 +97,15 @@ BOOL CBasePoint::SetBrush(COLORREF color, DWORD pattern /*=0*/, int style/*=-1*/
 		if(!Pattern.CreateBitmap(8, 8, 1, 1, patternBits)) return FALSE;
 		return m_Brush.CreatePatternBrush(&Pattern);
 	}
-	if(m_dwPattern_ID>0)	// ���� ������ �������
+	if(m_dwPattern_ID>0)	// use the selected bitmap pattern
 	{
 		CBitmap Pattern;
 		if(!Pattern.LoadBitmap(m_dwPattern_ID)) return FALSE;
 		return m_Brush.CreatePatternBrush(&Pattern);
 	}
-	if(m_iBrushStyle>=0)	// ������ ����� ���������
+	if(m_iBrushStyle>=0)	// use the selected hatch style
 		return m_Brush.CreateHatchBrush( m_iBrushStyle, m_rgbBrushColor);
-	// ������� �������� ����� � ���������� ���������
+	// create a solid brush with the selected color
 	return m_Brush.CreateSolidBrush(m_rgbBrushColor);
 };
 
@@ -115,9 +113,9 @@ BOOL CBasePoint::SetBrush(COLORREF color, DWORD pattern /*=0*/, int style/*=-1*/
 
 BOOL CBasePoint::PrepareDC(CDC *pDC)
 {
-	// ��������� ��������� ��������� ����������
+	// save the current device context state
 	if(!pDC->SaveDC()) return FALSE;
-	// ������������� ���� � ����� 
+	// select the pen and brush
 	if(HPEN(m_Pen)!=NULL)
 		pDC->SelectObject(&m_Pen);
 	if(HBRUSH(m_Brush)!=NULL)
@@ -127,17 +125,17 @@ BOOL CBasePoint::PrepareDC(CDC *pDC)
 
 BOOL CBasePoint::RestoreDC(CDC *pDC)
 {
-	// ��������������� ��������� ��������� ����������
+	// restore the previous device context state
 	return pDC->RestoreDC(-1);
 };
 
 void CBasePoint::Show(CDC* pDC) 
 {
-	// ������������� ����� � �����
+	// prepare the device context
 	PrepareDC(pDC);
-	// ������ ������, ������������ �����
+	// draw the point as an ellipse
 	pDC->Ellipse(x-m_wSize, y-m_wSize, x+m_wSize, y+m_wSize);
-	// ��������������� ��������
+	// restore the device context
 	RestoreDC(pDC);
 } 
 
@@ -155,7 +153,7 @@ void CBasePoint::Transform(const CPoint &point0, double ang, int a, int b)
 BOOL CBasePoint::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags, UINT nMyFlags) 
 {
 	BOOL res=TRUE;
-	if(nMyFlags & SHIFT_HOLD) //�������
+	if(nMyFlags & SHIFT_HOLD) // shift is held
 		switch(nChar)
 		{
 			case 37: 
@@ -167,19 +165,19 @@ BOOL CBasePoint::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags, UINT nMyFlags)
 			default:
 				res=FALSE;
 		}
-	else //�������
+	else // shift is not held
 		switch(nChar)
 		{
-			case 38: // �����
+			case 38: // up
 				Transform(CPoint(0,0), 0, 0, MOVE_STEP);
 				break; 
-			case 40: // ����
+			case 40: // down
 				Transform(CPoint(0,0), 0, 0, -MOVE_STEP); 
 				break;
-			case 37: // �����
+			case 37: // left
 				Transform(CPoint(0,0), 0, -MOVE_STEP, 0);
 				break;
-			case 39: // ������
+			case 39: // right
 				Transform(CPoint(0,0), 0, MOVE_STEP, 0);
 				break;
 			default:
@@ -189,7 +187,7 @@ BOOL CBasePoint::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags, UINT nMyFlags)
 }
 
 ////////////////////////////////////////
-// ���������� ������� ������ CSquare
+// square implementation
 
 CSquare::CSquare(int x, int y, WORD s): CBasePoint(x, y, s)
 {
@@ -209,11 +207,11 @@ void CSquare::Serialize(CArchive &ar)
 void CSquare::Show(CDC* pDC) 
 {
 	int s=m_wSize/2;
-	// ������������� ����� � �����
+	// prepare the device context
 	PrepareDC(pDC);
-	// ������ �������
+	// draw the square
 	pDC->Rectangle(x-s, y-s, x+s, y+s);
-	// ��������������� ��������
+	// restore the device context
 	RestoreDC(pDC);
 } 
 
@@ -353,7 +351,7 @@ void CEllipse::Transform(const CPoint& point0, double ang, int a, int b)
 
 
 ////////////////////////////////////////
-// ���������� ������� ������ CPolygon
+// polygon implementation
 
 CPolygon::CPolygon(): CBasePoint()
 {
@@ -370,18 +368,16 @@ CPolygon::~CPolygon()
 IMPLEMENT_SERIAL(CPolygon, CObject, 1)
 void CPolygon::Serialize(CArchive &ar)
 {
-	if(ar.IsStoring()) // ����������
+	if(ar.IsStoring()) // saving
 	{
-		// ��������� ��������� �������
+		// save the polygon flag
 		ar<<m_bPolygon;
 	}
-	else	// ������
+	else	// loading
 	{
-		// �������� ������ �������
+		// read the schema version
 		int Version=ar.GetObjectSchema();
-		// � ����������� �� ������
-		// ����� ��������� ��������� �������� ��������
-		// ��������� ��������� �������
+		// load the polygon flag
 		ar>>m_bPolygon;
 	}	
 	m_PointsArray.Serialize(ar);
@@ -389,14 +385,14 @@ void CPolygon::Serialize(CArchive &ar)
 }
 void CPolygon::Show(CDC* pDC) 
 {
-	// ������������� ����� � �����
+	// prepare the device context
 	PrepareDC(pDC);
-	// ������ 
+	// draw a polygon or polyline
 	if(m_bPolygon)
 		pDC->Polygon(m_PointsArray.GetData(), m_PointsArray.GetSize());
 	else
 		pDC->Polyline( m_PointsArray.GetData(), m_PointsArray.GetSize());
-	// ��������������� ��������
+	// restore the device context
 	RestoreDC(pDC);
 } 
 
@@ -588,9 +584,9 @@ void CRasterImage::GetRegion(CRgn& Rgn)
 }
 
 /////////////////////////////////////////////////
-//3D Polygon
+// 3d polygon
 
-IMPLEMENT_SERIAL(C3DPolygon, CPolygon, -1)
+IMPLEMENT_SERIAL(C3DPolygon, CPolygon, static_cast<UINT>(-1))
 void C3DPolygon::Serialize(CArchive &ar)
 {
 	CPolygon::Serialize(ar);
@@ -607,12 +603,9 @@ void C3DPolygon::Serialize(CArchive &ar)
 
 void C3DPolygon::MakeProjection(Perspective P)
 {
-	// ������� � �������
+	// convert camera angles from degrees to radians
 	P.theta=P.theta*atan(1.0)/45.0; P.phi=P.phi*atan(1.0)/45.0;
-	// ������ ������������� ������� ��������������
-	// ���� ���������� ����� ����������� MM_TEXT, ��� ������� ������ ���������
-	// � ������� ����� ����, ��������� ���� �������� �� ��������������� ���� 
-	// � ������������� ������� ������� ������� �������������� (����������� ��� Y)
+	// build the view transformation matrix
 
 	double  st=sin(P.theta), ct=cos(P.theta), sp=sin(P.phi), cp=cos(P.phi),
 	v11=-st,	v12=-cp*ct,	v13=-sp*ct,
@@ -621,7 +614,7 @@ void C3DPolygon::MakeProjection(Perspective P)
 	v41=P.dx,	v42=P.dy,	v43=P.rho;
 	double x, y, z;
 	double TempZ=0;
-	//������ ������� ��������� �����
+	// size the projected point array
 	 m_PointsArray.SetSize(m_3DPointsArray.GetSize());
 	for(int i=0; i<m_3DPointsArray.GetSize(); i++)
 	{
@@ -633,7 +626,7 @@ void C3DPolygon::MakeProjection(Perspective P)
 		m_PointsArray[i].x=(LONG)(v11*x+v21*y+v41+0.5);
 		m_PointsArray[i].y=(LONG)(v12*x+v22*y+v32*z+v42+0.5);
 
-		// ������������� ��������������
+		// apply perspective projection
 		if(P.with_perspective)
 		{
 			m_PointsArray[i].x=(LONG)(P.d*m_PointsArray[i].x/TempZ +0.5);
@@ -651,10 +644,10 @@ C3DShape::C3DShape(): CBasePoint()
 	m_Percpective.O.x=0;
 	m_Percpective.O.y=0;
 	m_Percpective.O.z=0;
-	m_Percpective.rho=50000; //50 ��. � ������ MM_HIMETRIC
+	m_Percpective.rho=50000; // camera distance in himetric units
 	m_Percpective.theta=30;  
 	m_Percpective.phi=30;
-	m_Percpective.d=25000; //25 ��. � ������ MM_HIMETRIC
+	m_Percpective.d=25000; // view plane distance in himetric units
 	m_Percpective.with_perspective=TRUE;
 	m_Percpective.dx=0;
 	m_Percpective.dy=0;
@@ -667,7 +660,7 @@ C3DShape::~C3DShape()
 	
 };
 
-IMPLEMENT_SERIAL(C3DShape, CBasePoint, -1)
+IMPLEMENT_SERIAL(C3DShape, CBasePoint, static_cast<UINT>(-1))
 void C3DShape::Serialize(CArchive &ar)
 {
 	if(ar.IsStoring())
@@ -702,7 +695,7 @@ void C3DShape::Serialize(CArchive &ar)
 
 void C3DShape::Show(CDC *pDC)
 {
-	// ����� ���� ���������
+	// draw each polygon
 	POSITION Pos=NULL;
 	if(m_PtrPolygonList.GetCount()>0)
 		Pos=m_PtrPolygonList.GetHeadPosition();
@@ -714,23 +707,21 @@ void C3DShape::Show(CDC *pDC)
 
 void C3DShape::GetRegion(CRgn &Rgn)
 {
-	// ������������  ������� ������� C3DShape,
-	// � ���� ��������������, ������������� ����������� 
-	// ������ �� ������
-	CRect Frame; // ������������ �������������
+	// calculate the bounding rectangle for all polygons
+	CRect Frame; // bounding rectangle
 	POSITION Pos=NULL;
 	int i=0;
 	CPolygon *pPolygon=NULL;
 	if(m_PtrPolygonList.GetCount()>0)
 		Pos=m_PtrPolygonList.GetHeadPosition();
-	// �������������� ������������� ���������� ������ ����� ������� ��������
+	// initialize the bounds from the first point
 	if(Pos!=NULL && (pPolygon=m_PtrPolygonList.GetAt(Pos))!=NULL && pPolygon->m_PointsArray.GetSize()>0)
 	{
 		Frame.left=Frame.right=pPolygon->m_PointsArray[0].x;
 		Frame.top=Frame.bottom=pPolygon->m_PointsArray[0].y;
 	}
 	else return;
-	// �������� �������� ������	
+	// expand the bounds to include every point
 	while(Pos!=NULL)
 	{
 		pPolygon=m_PtrPolygonList.GetNext(Pos);
@@ -742,15 +733,15 @@ void C3DShape::GetRegion(CRgn &Rgn)
 			if(pPolygon->m_PointsArray[i].y<Frame.top) Frame.top=pPolygon->m_PointsArray[i].y;
 		};
 	}
-	// ������� �������
+	// create the bounding region
 	Rgn.CreateRectRgn(Frame.left, Frame.top, Frame.right, Frame.bottom);
 }
 
 	
 void C3DShape::AddPolygon(C3DPolygon *pPolygon)
 {
-	m_PtrPolygonList.AddTail(pPolygon);	//�������� � ������
-	// ������ ������
+	m_PtrPolygonList.AddTail(pPolygon);	// add the polygon to the list
+	// recalculate the shape center
 	POSITION Pos=NULL;
 	C3DPolygon* pCurPolygon=NULL;
 	WORD Count=0, i=0;
@@ -789,128 +780,121 @@ BOOL C3DShape::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags, UINT nMyFlags)
 	if(nMyFlags & SHIFT_HOLD)
 	switch(nChar)
 	{
-		case 38: m_Percpective.phi-=ROTATE_STEP; break;	//Up ����� ���������� ����
-		case 40: m_Percpective.phi+=ROTATE_STEP; break;	//Down ����� ���������� ����
-		case 37: m_Percpective.theta-=ROTATE_STEP; break; //Left ����� ���������� �����
-		case 39: m_Percpective.theta+=ROTATE_STEP; break; //Right ����� ���������� ������
+		case 38: m_Percpective.phi-=ROTATE_STEP; break;	// up rotates the view down
+		case 40: m_Percpective.phi+=ROTATE_STEP; break;	// down rotates the view up
+		case 37: m_Percpective.theta-=ROTATE_STEP; break; // left rotates the view left
+		case 39: m_Percpective.theta+=ROTATE_STEP; break; // right rotates the view right
 		default: res=FALSE;
 	}
 	else
 	if(nMyFlags & CTRL_HOLD)	 
 	switch(nChar)
 	{
-		case 38: m_Percpective.d+=MOVE_STEP; break; //Up ����� ������
-		case 40: m_Percpective.d-=MOVE_STEP; break; //Down ����� �����
+		case 38: m_Percpective.d+=MOVE_STEP; break; // up moves the camera closer
+		case 40: m_Percpective.d-=MOVE_STEP; break; // down moves the camera farther away
 		default: res=FALSE;
 	}
 	else
 	{
-		//�������
+		// move the view
 		switch(nChar)
 		{
-			case 38:	m_Percpective.dy+= MOVE_STEP; break; // �����
-			case 40: 	m_Percpective.dy-= MOVE_STEP; break; // ����
-			case 37: 	m_Percpective.dx-= MOVE_STEP; break; // �����
-			case 39:    m_Percpective.dx+= MOVE_STEP; break; // ������
-			// ������� P ���/���� ������������� ��������������
+			case 38:	m_Percpective.dy+= MOVE_STEP; break; // up
+			case 40: 	m_Percpective.dy-= MOVE_STEP; break; // down
+			case 37: 	m_Percpective.dx-= MOVE_STEP; break; // left
+			case 39:    m_Percpective.dx+= MOVE_STEP; break; // right
+			// press p to toggle perspective projection
 			case 80:    m_Percpective.with_perspective=!m_Percpective.with_perspective;
 						break; 
 			default:	res=FALSE;
 		}	
 	}
 	if(res)
-		// ������ ��������
+		// update the projection
 		MakeProjection();
 	return res;
 };
 
 
 /////////////////////////////////////////////////////////////////////////////////
-// ���������� ������� ��� ������ � �������������
+// create contour lines for a surface
 
 int AddRsection(C3DShape *pShape, POINT3D *pSur, int x_size, int y_size, double level, COLORREF color)
 {
 	if(x_size<2 || y_size<2) return 0;
-	// ������� ��� ���������� �������� ����� ����� ������
+	// collect intersections with the contour level
 	C3DPolygon *pTempPolygon=new C3DPolygon();
 	if(pTempPolygon==NULL) return 0; 
-	// ��������� ����������� �� ������������ �
-	// ������� ����� ����������� ��� ������� ������������ � ��������� level.
-	// ����� ����������� ��������� � pTempPolygon
+	// find where grid triangles cross the contour level
 	for(int x=0, y=0; y<y_size-1; y++)
 		for(int x=0;  x<x_size-1; x++)
 		{
 			AddTriangleSection(pTempPolygon, &pSur[y*x_size+x], &pSur[(y+1)*x_size+x+1], &pSur[y*x_size+x+1], level);
 			AddTriangleSection(pTempPolygon, &pSur[y*x_size+x], &pSur[(y+1)*x_size+x], &pSur[(y+1)*x_size+x+1], level);
 		}
-	// �� ����������� ������ ����� ������� ���������� �����������
-	// ��� ��������� ������ � ������� ������� ������ �� ������
-	// ��� ������� �� ������ ����������� ��������� ���, ���� ������ :)
+	// join nearby intersection points into contour segments
 	CArray <POINT3D, POINT3D> &TempPointsArray=pTempPolygon->m_3DPointsArray;
 	
 	int pos=0, posmin=0;
 	POINT3D EndSegPoint;
-	double D=0, dcur=0, dmin=0; // ���������� ����� �������
+	double D=0, dcur=0, dmin=0; // distance between grid points
 	C3DPolygon *pSeg;
-	BOOL fContinueSeg=TRUE; // ���� "���������� ������� �������"
-	// ��������� ��������� ���������� ����� ������� - ��������� ����� �� ���������
+	BOOL fContinueSeg=TRUE; // continue adding points to the segment
+	// find the grid diagonal length
 	POINT3D P1=pSur[0], P2=pSur[x_size+1];	P1.z=P2.z=0;
 	D=Dist(&P1, &P2);  
-	// ���� �� ��������� ������� �������� ���� �� ���� �����
-	// c������� �� ������� �������� �������
+	// add the closest points to each contour segment
 	while(TempPointsArray.GetSize()-1>0)
 	{
-		// ����� ������� - �������
+		// start a new contour segment
 		pSeg=new C3DPolygon();	fContinueSeg=TRUE;
 		if(pSeg==NULL) return 0;
-		// ��������� ����
+		// set the segment color
 		pSeg->SetPen(color);
-		// ������ �����-������ � ����� ��������
+		// add the first point
 		pSeg->AddPoint(TempPointsArray[0]);
 		EndSegPoint=TempPointsArray[0];
-		// ������� ����� �� ������ ������� �����
+		// remove the first point from the pending list
 		TempPointsArray.RemoveAt(0);
-		// ���������� �������
+		// extend the current segment
 		while(fContinueSeg )
 		{	
 			posmin=0;
 			dmin=D*2;
-			// � ������ �������
-			// �������� ��������� � ����� �������� ����� 
+			// find the nearest remaining point
 			for(pos=0; pos<TempPointsArray.GetSize(); pos++)
 			{
 			  dcur=Dist(&EndSegPoint, &TempPointsArray[pos]);
 			  if(dcur<dmin) 
-			    {dmin=dcur; posmin=pos;}//���������� �������(�����) ��������� �����
+			    {dmin=dcur; posmin=pos;}// store the nearest point
 			}
-			if(dmin<=D) //���������� �� ��������� ����� ������ ����������,
+			if(dmin<=D) // keep points within one grid step
 			{	
-				//�� ���-���� ����� �� ��������� � ������ ��������,
-				//������� ������� �� � �������
+				// skip points that are too close to the previous point
 				if(dmin>D/1000) 
 				{
-					//��������� ���� � �������
+					// add the point to the segment
 					pSeg->AddPoint(TempPointsArray[posmin]);
-					//����� ����� ����������� ������ ��������
+					// update the segment endpoint
 					EndSegPoint=TempPointsArray[posmin];
 				}
 
-				//������� ��� �����
+				// remove the point from the pending list
 				TempPointsArray.RemoveAt(posmin);
 			}
-			else //�� ����� ������� � ����� �����- ��������� �������
+			else // no nearby points remain
 				fContinueSeg=FALSE;
 		} ;
-		//��������, ����� ����� �������� �������
+		// close the segment when its endpoints are near
 		if(pSeg->m_3DPointsArray.GetSize()>2)
 			if(Dist(&pSeg->m_3DPointsArray[0], &pSeg->m_3DPointsArray[pSeg->m_3DPointsArray.GetSize()-1])<D)
 				pSeg->AddPoint(pSeg->m_3DPointsArray[0]);
 		
 			
-		//��������� ������� � ������ 
+		// add the segment to the shape
 		pShape->AddPolygon(pSeg);
 	} 	
-	//��������� ������� ��� ������ �� �����
+	// delete the temporary polygon
 	delete pTempPolygon;
 	return 1;
 }
@@ -922,29 +906,29 @@ void AddTriangleSection(C3DPolygon *p3DPolygon, POINT3D *pP1, POINT3D *pP2, POIN
 	int  f1,f2,f3;
 	double x1,x2,x3,y1,y2,y3;
 	POINT3D P1, P2;
-	if(	!((pP1->z==level)&&(pP2->z==level)&&(pP3->z==level)) && //����������� � ���������
-   		!((pP1->z>level)&&(pP2->z>level)&&(pP3->z>level)) &&   //����������� � ��������� �� ������������
-		!((pP1->z<level)&&(pP2->z<level)&&(pP3->z<level)) )	   //����������� � ��������� �� ������������
+	if(	!((pP1->z==level)&&(pP2->z==level)&&(pP3->z==level)) && // triangle is not on the contour level
+   		!((pP1->z>level)&&(pP2->z>level)&&(pP3->z>level)) &&   // triangle is not entirely above the level
+		!((pP1->z<level)&&(pP2->z<level)&&(pP3->z<level)) )	   // triangle is not entirely below the level
 
-   	if((pP1->z==level)&&(pP2->z==level))	//������� � ��������� - ���������
+   	if((pP1->z==level)&&(pP2->z==level))	// edge lies on the contour level
    	{
 		p3DPolygon->AddPoint(*pP1);
 		p3DPolygon->AddPoint(*pP2);
    	}
 	else
-		if((pP2->z==level)&&(pP3->z==level)) //������� � ��������� - ���������
+		if((pP2->z==level)&&(pP3->z==level)) // edge lies on the contour level
    		{ 
    			p3DPolygon->AddPoint(*pP2);
 			p3DPolygon->AddPoint(*pP3);
 		}
    		else
-   			if((pP3->z==level)&&(pP1->z==level)) //������� � ��������� - ���������
+   			if((pP3->z==level)&&(pP1->z==level)) // edge lies on the contour level
    		    { 
 	   			p3DPolygon->AddPoint(*pP3);
 				p3DPolygon->AddPoint(*pP1);
 			}
    			else
-   			{	// ������� 	����������� ������ ������� ������������ � ����������
+   			{	// find where each triangle edge crosses the contour level
 				 f1=CutCross(level,pP1, pP2, x1, y1); 
 				 f2=CutCross(level,pP2, pP3, x2, y2);
 				 f3=CutCross(level,pP3, pP1, x3, y3);
@@ -973,9 +957,9 @@ void AddTriangleSection(C3DPolygon *p3DPolygon, POINT3D *pP1, POINT3D *pP2, POIN
 }
 
 int CutCross(double level, POINT3D *pP1, POINT3D *pP2, double &x, double &y)
-{ if( (pP1->z<level && pP2->z<level) || //������� ��� ���������� level
-      (pP1->z>level && pP2->z>level) ||	//������� ��� ���������� level
-	  (pP1->z==pP2->z)  ) 	 //������� � ��������� level
+{ if( (pP1->z<level && pP2->z<level) || // both points are below the level
+      (pP1->z>level && pP2->z>level) ||	// both points are above the level
+	  (pP1->z==pP2->z)  ) 	 // points have the same height
 		{x=pP1->x; y=pP1->y; return 0;} 
   else
     {

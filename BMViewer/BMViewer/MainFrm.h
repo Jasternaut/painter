@@ -1,4 +1,4 @@
-// MainFrm.h : interface of the CMainFrame class
+// mainfrm.h: interface of the cmainframe class
 //
 /////////////////////////////////////////////////////////////////////////////
 
@@ -7,7 +7,7 @@
 
 #if _MSC_VER > 1000
 #pragma once
-#endif // _MSC_VER > 1000
+#endif // end compiler version check
 
 class CMainFrame : public CMDIFrameWnd
 {
@@ -15,19 +15,19 @@ class CMainFrame : public CMDIFrameWnd
 public:
 	CMainFrame();
 
-// Attributes
+// attributes
 public:
 
-// Operations
+// operations
 public:
 
-// Overrides
-	// ClassWizard generated virtual function overrides
+// overrides
+	// classwizard generated virtual function overrides
 	//{{AFX_VIRTUAL(CMainFrame)
 	virtual BOOL PreCreateWindow(CREATESTRUCT& cs);
 	//}}AFX_VIRTUAL
 
-// Implementation
+// implementation
 public:
 	virtual ~CMainFrame();
 #ifdef _DEBUG
@@ -35,16 +35,16 @@ public:
 	virtual void Dump(CDumpContext& dc) const;
 #endif
 
-protected:  // control bar embedded members
+protected:  // embedded control bars
 	CStatusBar  m_wndStatusBar;
 	CToolBar    m_wndToolBar;
 
-// Generated message map functions
+// generated message map functions
 protected:
 	//{{AFX_MSG(CMainFrame)
 	afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-		// NOTE - the ClassWizard will add and remove member functions here.
-		//    DO NOT EDIT what you see in these blocks of generated code!
+		// classwizard adds and removes member functions here
+		// do not edit these generated code blocks
 	//}}AFX_MSG
 	DECLARE_MESSAGE_MAP()
 };
@@ -52,6 +52,6 @@ protected:
 /////////////////////////////////////////////////////////////////////////////
 
 //{{AFX_INSERT_LOCATION}}
-// Microsoft Visual C++ will insert additional declarations immediately before the previous line.
+// microsoft visual c++ inserts declarations before this line
 
-#endif // !defined(AFX_MAINFRM_H__0E83271E_987C_45D5_8475_25E6B2754E48__INCLUDED_)
+#endif // end include guard
