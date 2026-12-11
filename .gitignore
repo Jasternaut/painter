@@ -1,2 +1,10 @@
 /Release/
 /Painter/Release/
+/Painter/Debug/
+/BMViewer/Release/
+/BMViewer/BMViewer/Release/
+/BMViewer/BMViewer/Debug/
+/out/
+/cmake-build-*/
+/BMViewer/Debug/
+/BMViewer/BMViewerTests/Debug/
