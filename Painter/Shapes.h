@@ -164,6 +164,23 @@ public:
 	void GetRegion(CRgn& Rgn);
 };
 
+class CRasterImage: public CBasePoint
+{
+	DECLARE_SERIAL(CRasterImage)
+protected:
+	CBitmap m_bitmap;
+	UINT m_bitmapId;
+	int m_width;
+	int m_height;
+	void Serialize(CArchive& ar);
+	BOOL LoadBitmapResource();
+public:
+	CRasterImage();
+	CRasterImage(int x, int y);
+	void Show(CDC* pDC);
+	void GetRegion(CRgn& Rgn);
+};
+
 ////////////////////////////////////////////////////
 // 3D �����
 struct POINT3D

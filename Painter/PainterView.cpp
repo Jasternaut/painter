@@ -34,6 +34,8 @@ BEGIN_MESSAGE_MAP(CPainterView, CScrollView)
 	ON_COMMAND(ID_EDIT_ADDSHAPE_ELLIPSE, OnEditAddshapeEllipse)
 	ON_COMMAND(ID_EDIT_ADDSHAPE_STAR, OnEditAddshapeStar)
 	ON_COMMAND(ID_EDIT_ADDSHAPE_SPLINE, OnEditAddshapeSpline)
+	ON_COMMAND(ID_EDIT_ADDSHAPE_BITMAP, OnEditAddshapeBitmap)
+	ON_COMMAND(ID_EDIT_APPLY_LAB_PATTERN, OnEditApplyLabPattern)
 	ON_COMMAND(ID_EDIT_TRANSFORM_ROT_CW, OnEditTransformRotCw)
 	ON_COMMAND(ID_EDIT_TRANSFORM_ROT_CCW, OnEditTransformRotCcw)
 	ON_COMMAND(ID_EDIT_TRANSFORM_MOV_UP, OnEditTransformMovUp)
@@ -197,6 +199,15 @@ void CPainterView::OnLButtonDown(UINT nFlags, CPoint point)
 			((CPolygon*)pDoc->m_ShapesList.GetTail())->m_PointsArray.Add(LogPoint);
 			// ���������, ��� ���� ���� ������������
 			Invalidate();
+		break;
+		case OP_BITMAP:
+		{
+			CRasterImage* pImage = new CRasterImage(LogPoint.x, LogPoint.y);
+			pDoc->m_ShapesList.AddTail(pImage);
+			pDoc->m_pSelShape = pImage;
+			pDoc->SetModifiedFlag();
+			Invalidate();
+		}
 		break;
 	}
 	
@@ -512,6 +523,21 @@ void CPainterView::OnEditAddshapeSpline()
 
 	m_CurOper = OP_SPLINE;
 	::SetClassLong(GetSafeHwnd(), GCL_HCURSOR, (LONG)m_hcurPolygon);
+}
+
+void CPainterView::OnEditAddshapeBitmap()
+{
+	m_CurOper = OP_BITMAP;
+}
+
+void CPainterView::OnEditApplyLabPattern()
+{
+	CPainterDoc* pDoc = GetDocument();
+	if(pDoc->m_pSelShape == NULL) return;
+
+	pDoc->m_pSelShape->SetBrush(RGB(255, 255, 255), LAB_CUSTOM_PATTERN_ID);
+	pDoc->SetModifiedFlag();
+	Invalidate();
 }
 
 void CPainterView::OnEditTransformRotCw() 

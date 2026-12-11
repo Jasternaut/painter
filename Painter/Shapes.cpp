@@ -4,6 +4,8 @@
 #include "stdafx.h"
 #include "shapes.h"
 #include "global.h"
+#include "LabResources.h"
+#include "resource.h"
 #include <math.h>
 
 ////////////////////////////////////////
@@ -87,6 +89,16 @@ BOOL CBasePoint::SetBrush(COLORREF color, DWORD pattern /*=0*/, int style/*=-1*/
 	int res=1;
 	if(HBRUSH(m_Brush)!=NULL)	// ���� ����� ��� ����������
 		if(!m_Brush.DeleteObject()) return FALSE; // ������� ������ �����
+	if(m_dwPattern_ID == LAB_CUSTOM_PATTERN_ID)
+	{
+		static const WORD patternBits[8] = {
+			0x00AA, 0x0055, 0x00AA, 0x0055,
+			0x00AA, 0x0055, 0x00AA, 0x0055
+		};
+		CBitmap Pattern;
+		if(!Pattern.CreateBitmap(8, 8, 1, 1, patternBits)) return FALSE;
+		return m_Brush.CreatePatternBrush(&Pattern);
+	}
 	if(m_dwPattern_ID>0)	// ���� ������ �������
 	{
 		CBitmap Pattern;
@@ -485,6 +497,94 @@ void CSpline::GetRegion(CRgn& Rgn)
 	}
 	Rgn.CreateRectRgn(left - m_wSize, top - m_wSize,
 		right + m_wSize + 1, bottom + m_wSize + 1);
+}
+
+IMPLEMENT_SERIAL(CRasterImage, CBasePoint, 1)
+
+CRasterImage::CRasterImage() : CBasePoint(), m_bitmapId(IDB_PATTERN2),
+	m_width(8000), m_height(0)
+{
+	LoadBitmapResource();
+}
+
+CRasterImage::CRasterImage(int x, int y) : CBasePoint(x, y, 0),
+	m_bitmapId(IDB_PATTERN2), m_width(8000), m_height(0)
+{
+	LoadBitmapResource();
+}
+
+BOOL CRasterImage::LoadBitmapResource()
+{
+	if(m_bitmap.GetSafeHandle() != NULL)
+		m_bitmap.DeleteObject();
+	if(!m_bitmap.LoadBitmap(m_bitmapId)) return FALSE;
+
+	BITMAP bitmapInfo;
+	if(!m_bitmap.GetBitmap(&bitmapInfo) || bitmapInfo.bmWidth <= 0 || bitmapInfo.bmHeight <= 0)
+	{
+		m_bitmap.DeleteObject();
+		return FALSE;
+	}
+	if(m_width <= 0) m_width = 8000;
+	if(m_height <= 0)
+		m_height = (int)((long long)m_width * bitmapInfo.bmHeight / bitmapInfo.bmWidth);
+	return TRUE;
+}
+
+void CRasterImage::Serialize(CArchive& ar)
+{
+	CBasePoint::Serialize(ar);
+	if(ar.IsStoring())
+	{
+		ar << m_bitmapId;
+		ar << m_width;
+		ar << m_height;
+	}
+	else
+	{
+		ar >> m_bitmapId;
+		ar >> m_width;
+		ar >> m_height;
+		LoadBitmapResource();
+	}
+}
+
+void CRasterImage::Show(CDC* pDC)
+{
+	if(pDC == NULL || m_bitmap.GetSafeHandle() == NULL || m_width <= 0 || m_height <= 0)
+		return;
+
+	CDC memoryDC;
+	if(!memoryDC.CreateCompatibleDC(pDC)) return;
+	CBitmap* pOldBitmap = memoryDC.SelectObject(&m_bitmap);
+	if(pOldBitmap == NULL) return;
+	BITMAP bitmapInfo;
+	if(!m_bitmap.GetBitmap(&bitmapInfo))
+	{
+		memoryDC.SelectObject(pOldBitmap);
+		return;
+	}
+	if(!PrepareDC(pDC))
+	{
+		memoryDC.SelectObject(pOldBitmap);
+		return;
+	}
+
+	pDC->StretchBlt(x - m_width / 2, y - m_height / 2, m_width, m_height,
+		&memoryDC, 0, 0, bitmapInfo.bmWidth, bitmapInfo.bmHeight, SRCCOPY);
+	RestoreDC(pDC);
+	memoryDC.SelectObject(pOldBitmap);
+}
+
+void CRasterImage::GetRegion(CRgn& Rgn)
+{
+	if(m_width <= 0 || m_height <= 0)
+	{
+		Rgn.CreateRectRgn(0, 0, 0, 0);
+		return;
+	}
+	Rgn.CreateRectRgn(x - m_width / 2, y - m_height / 2,
+		x + (m_width + 1) / 2, y + (m_height + 1) / 2);
 }
 
 /////////////////////////////////////////////////

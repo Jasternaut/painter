@@ -2,6 +2,8 @@
 //
 #include "resource.h"
 #define ID_EDIT_ADDSHAPE_SPLINE 32800
+#define ID_EDIT_ADDSHAPE_BITMAP 32801
+#define ID_EDIT_APPLY_LAB_PATTERN 32802
 
 #define APSTUDIO_READONLY_SYMBOLS
 /////////////////////////////////////////////////////////////////////////////
@@ -146,6 +148,7 @@ BEGIN
         MENUITEM "Cu&t\tCtrl+X",                ID_EDIT_CUT
         MENUITEM "&Copy\tCtrl+C",               ID_EDIT_COPY
         MENUITEM "&Paste\tCtrl+V",              ID_EDIT_PASTE
+        MENUITEM "Apply Custom Pattern Brush",  ID_EDIT_APPLY_LAB_PATTERN
         POPUP "&Add Shape"
         BEGIN
             MENUITEM "&Point",                      ID_EDIT_ADDSHAPE_POINT
@@ -159,6 +162,7 @@ BEGIN
             MENUITEM "&Ellipse",                    ID_EDIT_ADDSHAPE_ELLIPSE
             MENUITEM "&Star (Polygon)",             ID_EDIT_ADDSHAPE_STAR
             MENUITEM "&Spline",                     ID_EDIT_ADDSHAPE_SPLINE
+            MENUITEM "&Bitmap Image",               ID_EDIT_ADDSHAPE_BITMAP
         END
         POPUP "&Transform"
         BEGIN
