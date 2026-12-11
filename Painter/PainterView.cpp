@@ -9,6 +9,7 @@
 #include "Shapes.h"
 #include "Savebmp.h"
 #include "Global.h"
+#include "LabResources.h"
 #include <math.h>
 
 #ifdef _DEBUG
@@ -32,6 +33,7 @@ BEGIN_MESSAGE_MAP(CPainterView, CScrollView)
 	ON_COMMAND(ID_EDIT_ADDSHAPE_ROUNDRECT, OnEditAddshapeRoundrect)
 	ON_COMMAND(ID_EDIT_ADDSHAPE_ELLIPSE, OnEditAddshapeEllipse)
 	ON_COMMAND(ID_EDIT_ADDSHAPE_STAR, OnEditAddshapeStar)
+	ON_COMMAND(ID_EDIT_ADDSHAPE_SPLINE, OnEditAddshapeSpline)
 	ON_COMMAND(ID_EDIT_TRANSFORM_ROT_CW, OnEditTransformRotCw)
 	ON_COMMAND(ID_EDIT_TRANSFORM_ROT_CCW, OnEditTransformRotCcw)
 	ON_COMMAND(ID_EDIT_TRANSFORM_MOV_UP, OnEditTransformMovUp)
@@ -190,6 +192,7 @@ void CPainterView::OnLButtonDown(UINT nFlags, CPoint point)
 	switch(m_CurOper)
 	{
 		case OP_LINE:
+		case OP_SPLINE:
 			// ��������� � ������ ������ ���� �������
 			((CPolygon*)pDoc->m_ShapesList.GetTail())->m_PointsArray.Add(LogPoint);
 			// ���������, ��� ���� ���� ������������
@@ -262,6 +265,7 @@ void CPainterView::OnMouseMove(UINT nFlags, CPoint point)
 	switch(m_CurOper)
 	{
 		case OP_LINE:
+		case OP_SPLINE:
 			if(((CPolygon*)pDoc->m_ShapesList.GetTail())->
 				m_PointsArray.GetSize()<=0) break;
 			DrawMoveLine(m_FirstPoint, m_CurMovePoint);
@@ -298,6 +302,7 @@ void CPainterView::OnMouseMove(UINT nFlags, CPoint point)
 		SetCursor(m_hcurSquare);
 		break;
 	case OP_LINE:
+	case OP_SPLINE:
 		SetCursor(m_hcurPolygon);
 		break;
 	case OP_SURFACE:
@@ -314,6 +319,7 @@ void CPainterView::OnLButtonDblClk(UINT nFlags, CPoint point)
 	switch(m_CurOper)
 	{
 	case OP_LINE:
+	case OP_SPLINE:
 		m_CurOper=OP_NOOPER;
 	break;
 	}
@@ -492,6 +498,20 @@ void CPainterView::OnEditAddshapeStar()
 	// set star shape operation
 	m_CurOper=OP_STAR;
 	::SetClassLong(GetSafeHwnd(), GCL_HCURSOR, (LONG)m_hcurSquare);
+}
+
+void CPainterView::OnEditAddshapeSpline()
+{
+	CSpline* pSpline = new CSpline;
+	pSpline->SetPen(RGB(0, 0, 180), 100, PS_GEOMETRIC);
+
+	CPainterDoc* pDoc = GetDocument();
+	pDoc->m_ShapesList.AddTail(pSpline);
+	pDoc->m_pSelShape = pSpline;
+	pDoc->SetModifiedFlag();
+
+	m_CurOper = OP_SPLINE;
+	::SetClassLong(GetSafeHwnd(), GCL_HCURSOR, (LONG)m_hcurPolygon);
 }
 
 void CPainterView::OnEditTransformRotCw() 

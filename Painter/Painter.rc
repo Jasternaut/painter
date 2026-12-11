@@ -1,6 +1,7 @@
 //Microsoft Developer Studio generated resource script.
 //
 #include "resource.h"
+#define ID_EDIT_ADDSHAPE_SPLINE 32800
 
 #define APSTUDIO_READONLY_SYMBOLS
 /////////////////////////////////////////////////////////////////////////////
@@ -157,6 +158,7 @@ BEGIN
             MENUITEM "Round &Rectangle",            ID_EDIT_ADDSHAPE_ROUNDRECT
             MENUITEM "&Ellipse",                    ID_EDIT_ADDSHAPE_ELLIPSE
             MENUITEM "&Star (Polygon)",             ID_EDIT_ADDSHAPE_STAR
+            MENUITEM "&Spline",                     ID_EDIT_ADDSHAPE_SPLINE
         END
         POPUP "&Transform"
         BEGIN

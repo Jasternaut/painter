@@ -105,6 +105,9 @@
     <ClInclude Include="Global.h">
       <Filter>Заголовочные файлы</Filter>
     </ClInclude>
+    <ClInclude Include="LabResources.h">
+      <Filter>Заголовочные файлы</Filter>
+    </ClInclude>
     <ClInclude Include="PagePropertyDlg.h">
       <Filter>Заголовочные файлы</Filter>
     </ClInclude>

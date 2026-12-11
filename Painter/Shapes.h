@@ -153,6 +153,17 @@ class CPolygon: public CBasePoint
 	void TransformPosition(double ang, int dx, int dy);
 };
 
+class CSpline: public CPolygon
+{
+	DECLARE_SERIAL(CSpline)
+protected:
+	void Serialize(CArchive& ar);
+public:
+	CSpline();
+	void Show(CDC* pDC);
+	void GetRegion(CRgn& Rgn);
+};
+
 ////////////////////////////////////////////////////
 // 3D �����
 struct POINT3D

@@ -416,6 +416,77 @@ void CPolygon::TransformPosition(double ang, int dx, int dy)
 		m_PointsArray[i] = ::Transform(m_PointsArray[i], center, ang, dx, dy);
 }
 
+IMPLEMENT_SERIAL(CSpline, CPolygon, 1)
+
+CSpline::CSpline() : CPolygon()
+{
+	SetPolygon(FALSE);
+	m_wSize = 30;
+}
+
+void CSpline::Serialize(CArchive& ar)
+{
+	CPolygon::Serialize(ar);
+}
+
+void CSpline::Show(CDC* pDC)
+{
+	int pointCount = m_PointsArray.GetSize();
+	if (pointCount == 0) return;
+
+	PrepareDC(pDC);
+	if (pointCount == 1)
+	{
+		const CPoint& point = m_PointsArray[0];
+		pDC->Ellipse(point.x - m_wSize, point.y - m_wSize,
+			point.x + m_wSize, point.y + m_wSize);
+	}
+	else
+	{
+		CArray<CPoint, CPoint> bezierPoints;
+		bezierPoints.Add(m_PointsArray[0]);
+		for (int i = 0; i < pointCount - 1; ++i)
+		{
+			const CPoint& previous = m_PointsArray[(i > 0) ? i - 1 : i];
+			const CPoint& start = m_PointsArray[i];
+			const CPoint& end = m_PointsArray[i + 1];
+			const CPoint& next = m_PointsArray[(i + 2 < pointCount) ? i + 2 : i + 1];
+
+			bezierPoints.Add(CPoint(start.x + (end.x - previous.x) / 6,
+				start.y + (end.y - previous.y) / 6));
+			bezierPoints.Add(CPoint(end.x - (next.x - start.x) / 6,
+				end.y - (next.y - start.y) / 6));
+			bezierPoints.Add(end);
+		}
+		pDC->PolyBezier(bezierPoints.GetData(), bezierPoints.GetSize());
+	}
+	RestoreDC(pDC);
+}
+
+void CSpline::GetRegion(CRgn& Rgn)
+{
+	int pointCount = m_PointsArray.GetSize();
+	if (pointCount == 0)
+	{
+		Rgn.CreateRectRgn(0, 0, 0, 0);
+		return;
+	}
+
+	int left = m_PointsArray[0].x;
+	int right = left;
+	int top = m_PointsArray[0].y;
+	int bottom = top;
+	for (int i = 1; i < pointCount; ++i)
+	{
+		left = min(left, m_PointsArray[i].x);
+		right = max(right, m_PointsArray[i].x);
+		top = min(top, m_PointsArray[i].y);
+		bottom = max(bottom, m_PointsArray[i].y);
+	}
+	Rgn.CreateRectRgn(left - m_wSize, top - m_wSize,
+		right + m_wSize + 1, bottom + m_wSize + 1);
+}
+
 /////////////////////////////////////////////////
 //3D Polygon
 

@@ -122,6 +122,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Global.h" />
+    <ClInclude Include="LabResources.h" />
     <ClInclude Include="MainFrm.h" />
     <ClInclude Include="PagePropertyDlg.h" />
     <ClInclude Include="Painter.h" />

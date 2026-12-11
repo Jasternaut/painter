@@ -19,6 +19,7 @@
 #define OP_ROUNDRECT	6
 #define OP_ELLIPSE	7
 #define OP_STAR		8
+#define OP_SPLINE	9
 
 #define OP_SELECT	10
 
@@ -88,6 +89,7 @@ protected:
 	afx_msg void OnEditAddshapeRoundrect();
 	afx_msg void OnEditAddshapeEllipse();
 	afx_msg void OnEditAddshapeStar();
+	afx_msg void OnEditAddshapeSpline();
 	afx_msg void OnEditTransformRotCw();
 	afx_msg void OnEditTransformRotCcw();
 	afx_msg void OnEditTransformMovUp();
